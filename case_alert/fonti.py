@@ -11,7 +11,7 @@ import json
 import math
 import re
 
-from .common import (Annuncio, interpreta_piano, numero, scarica, soup)
+from .common import (Annuncio, interpreta_piano, normalizza, numero, scarica, soup)
 
 MAX_PAGINE = 25  # limite di sicurezza per ogni elenco paginato
 
@@ -242,12 +242,21 @@ def leggi_vistocasa(sessione, cfg):
     url = "https://www.vistocasa.com/it/ricerca.aspx"
     risultati, visti = [], set()
     s = soup(scarica(sessione, url).text)
+    # La mappa della prima pagina elenca tutti gli immobili con la prima foto:
+    # quelli venduti o in trattativa hanno la scritta nella foto e nel nome del
+    # file (es. "VENDUTO X SITO WEB.jpg", "IN TRATTATIVA ....jpg").
+    non_disponibili = {
+        m.get("id") for m in s.find_all("marker")
+        if re.search(r"vendut|trattativ|compromess", (m.get("img_small") or ""), re.I)
+    }
     for pagina in range(1, MAX_PAGINE + 1):
         for a in s.select('a[href^="immobile.aspx?ArticoliId="]'):
             pid = a["href"].split("=")[1]
             if pid in visti:
                 continue
             visti.add(pid)
+            if pid in non_disponibili:
+                continue
             box = a
             while box.parent and len({x["href"] for x in box.parent.select('a[href^="immobile.aspx"]')}) == 1:
                 box = box.parent
@@ -310,6 +319,9 @@ def leggi_iconacasa(sessione, cfg):
     dati = scarica(sessione, base, params=params).json().get("data") or []
     risultati = []
     for d in dati:
+        # "name" è lo stato mostrato sulla foto: "In vendita", "Venduto"...
+        if normalizza(d.get("name") or "") != "in vendita":
+            continue
         alias = d.get("alias") or ""
         risultati.append(Annuncio(
             fonte="iconacasa", id=str(d["id"]),
