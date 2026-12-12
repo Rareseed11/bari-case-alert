@@ -1,0 +1,199 @@
+"""Punto di ingresso: legge tutte le fonti, filtra, deduplica e notifica.
+
+Uso:
+    python -m case_alert.main               controllo normale (notifica i nuovi)
+    python -m case_alert.main --prova       mostra tutti gli annunci che oggi
+                                            passano i filtri, senza salvare nulla
+    python -m case_alert.main --inizializza segna come già visti tutti gli
+                                            annunci attuali, senza notificare
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import traceback
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+from .common import Annuncio, leggi_dettaglio_generico, nuova_sessione, scarica
+from .email_avvisi import leggi_email
+from .filtri import filtri_base, filtri_piano, impronta
+from .fonti import FONTI
+from .notifica import formatta, invia_telegram
+
+RADICE = Path(__file__).resolve().parent.parent
+FILE_STATO = RADICE / "data" / "visti.json"
+FONTI_EMAIL = {"immobiliare", "idealista"}
+GIORNI_MEMORIA = 120  # dopo quanto dimenticare un annuncio non più presente
+
+
+def carica_stato():
+    if FILE_STATO.exists():
+        return json.loads(FILE_STATO.read_text(encoding="utf-8"))
+    return None
+
+
+def salva_stato(stato):
+    FILE_STATO.parent.mkdir(exist_ok=True)
+    oggi = date.today()
+    limite = (oggi - timedelta(days=GIORNI_MEMORIA)).isoformat()
+    stato["annunci"] = {k: v for k, v in stato["annunci"].items() if v.get("visto_il", "") >= limite}
+    validi = set(stato["annunci"])
+    stato["impronte"] = {k: v for k, v in stato["impronte"].items() if v in validi}
+    FILE_STATO.write_text(json.dumps(stato, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
+
+
+def scrivi_elenco(gruppi: dict[str, list[Annuncio]]):
+    """Salva in elenco-prova.md una tabella con gli annunci trovati."""
+    from .notifica import NOMI_FONTI
+    righe = ["# Annunci che oggi passano i filtri", "",
+             f"Generato il {datetime.now():%d/%m/%Y %H:%M} — {len(gruppi)} immobili", "",
+             "| Zona | Prezzo | Mq | Locali | Piano | Ascensore | Link |",
+             "|---|---:|---:|---:|---|---|---|"]
+    ordinati = sorted(gruppi.values(), key=lambda g: (g[0].zona.lower(), g[0].prezzo or 0))
+    for g in ordinati:
+        a = g[0]
+        link = " ".join(f"[{NOMI_FONTI.get(x.fonte, x.fonte)}]({x.url})" for x in g)
+        asc = {True: "sì", False: "no", None: "?"}[a.ascensore]
+        zona = (a.zona or "?").title() + (" (stimata)" if a.zona_stimata else "")
+        righe.append(f"| {zona} | {a.prezzo:,} € | {a.mq or '?'} | {a.locali or '?'} | "
+                     f"{(a.piano_testo or '?').replace('|', ' ')[:20]} | {asc} | {link} |".replace(",", "."))
+    (RADICE / "elenco-prova.md").write_text("\n".join(righe) + "\n", encoding="utf-8")
+
+
+def _leggi_fonte(nome, cfg):
+    if nome == "email":
+        return leggi_email(cfg)
+    return FONTI[nome](nuova_sessione(), cfg)
+
+
+def raccogli(cfg) -> tuple[list[Annuncio], dict[str, str]]:
+    """Legge tutte le fonti in parallelo: ogni sito riceve comunque una
+    richiesta alla volta, con una pausa tra l'una e l'altra."""
+    tutti, errori = [], {}
+    nomi = cfg["siti_attivi"]
+    with ThreadPoolExecutor(max_workers=len(nomi)) as pool:
+        futuri = {nome: pool.submit(_leggi_fonte, nome, cfg) for nome in nomi}
+    for nome in nomi:  # ordine fisso, per risultati ripetibili
+        try:
+            trovati = futuri[nome].result()
+            print(f"{nome}: {len(trovati)} annunci letti")
+            if not trovati and nome != "email":
+                errori[nome] = "nessun annuncio letto (il sito potrebbe essere cambiato)"
+            tutti.extend(trovati)
+        except Exception as e:  # una fonte rotta non deve fermare le altre
+            traceback.print_exception(e)
+            errori[nome] = f"{type(e).__name__}: {e}"[:200]
+    return tutti, errori
+
+
+def valuta(a: Annuncio, cfg, sessione) -> tuple[bool, str]:
+    if a.fonte in FONTI_EMAIL:
+        # La ricerca salvata sul portale ha già applicato i filtri: qui
+        # controlliamo solo il prezzo (se presente) e le parole escluse.
+        if a.prezzo and a.prezzo > cfg["prezzo_max"]:
+            return False, f"prezzo {a.prezzo}"
+        return True, ""
+    ok, motivo = filtri_base(a, cfg)
+    if not ok:
+        return ok, motivo
+    if not a.dettaglio_letto and (a.piano is None or a.ascensore is None or a.ultimo_piano is None):
+        try:
+            leggi_dettaglio_generico(a, scarica(sessione, a.url).text)
+        except Exception as e:
+            a.note.append(f"dettaglio non letto: {e}")
+    return filtri_piano(a, cfg, finale=True)
+
+
+def esegui(modo: str):
+    cfg = json.loads((RADICE / "config.json").read_text(encoding="utf-8"))
+    stato = carica_stato()
+    primo_avvio = stato is None
+    if primo_avvio:
+        stato = {"annunci": {}, "impronte": {}, "errori_consecutivi": {}}
+    oggi = date.today().isoformat()
+
+    annunci, errori = raccogli(cfg)
+    sessione = nuova_sessione()
+
+    da_notificare: list[Annuncio] = []
+    for a in annunci:
+        prec = stato["annunci"].get(a.chiave)
+        if modo != "prova" and prec is not None:
+            ribasso = prec.get("prezzo") and a.prezzo and a.prezzo < prec["prezzo"]
+            prec["visto_il"] = oggi
+            if not ribasso:
+                continue
+            # prezzo sceso: lo rivalutiamo, potrebbe ora rientrare nel budget
+            a.note.append(f"📉 prezzo ribassato da {prec['prezzo']:,} €".replace(",", "."))
+            if prec.get("notificato") and a.prezzo <= cfg["prezzo_max"]:
+                prec["prezzo"] = a.prezzo
+                da_notificare.append(a)
+                continue
+        if modo == "inizializza":
+            ok = False
+        else:
+            ok, motivo = valuta(a, cfg, sessione)
+        stato["annunci"][a.chiave] = {"prezzo": a.prezzo, "visto_il": oggi,
+                                      "trovato_il": (prec or {}).get("trovato_il", oggi),
+                                      "notificato": bool(ok)}
+        if ok:
+            da_notificare.append(a)
+
+    # Deduplica: stesso immobile su più siti => un solo messaggio
+    # (stesso prezzo, mq e piano: appartamenti dello stesso palazzo su piani
+    # diversi restano separati)
+    gruppi: dict[str, list[Annuncio]] = {}
+    for a in da_notificare:
+        fp = impronta(a) or a.chiave
+        gruppi.setdefault(fp, []).append(a)
+
+    if modo == "prova":
+        scrivi_elenco(gruppi)
+
+    inviati = 0
+    for fp, gruppo in gruppi.items():
+        gia_visto = stato["impronte"].get(fp)
+        if modo != "prova" and gia_visto and gia_visto not in {g.chiave for g in gruppo} and not any(g.note for g in gruppo):
+            print(f"Duplicato di {gia_visto}: {[g.chiave for g in gruppo]}")
+            continue
+        stato["impronte"][fp] = gruppo[0].chiave
+        testo = formatta(gruppo)
+        note = [n for g in gruppo for n in g.note if n.startswith("📉")]
+        if note:
+            testo = note[0] + "\n" + testo
+        invia_telegram(testo) if modo != "prova" else print(testo + "\n")
+        inviati += 1
+
+    # Avviso se una fonte fallisce per 3 controlli di fila
+    for nome in cfg["siti_attivi"]:
+        n = stato["errori_consecutivi"].get(nome, 0)
+        n = n + 1 if nome in errori else 0
+        stato["errori_consecutivi"][nome] = n
+        if n == 3 and modo == "normale":
+            invia_telegram(f"⚠️ <b>{nome}</b> non funziona da 3 controlli: {errori[nome]}")
+
+    print(f"\n{len(annunci)} annunci letti, {inviati} da notificare. Errori: {errori or 'nessuno'}")
+    if modo != "prova":
+        stato["ultimo_controllo"] = datetime.now().isoformat(timespec="seconds")
+        salva_stato(stato)
+    if primo_avvio and modo == "normale":
+        print("Primo avvio: tutti gli annunci attuali sono stati notificati e memorizzati.")
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--prova", action="store_true")
+    p.add_argument("--inizializza", action="store_true")
+    args = p.parse_args()
+    modo = "prova" if args.prova else "inizializza" if args.inizializza else "normale"
+    if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
+        sys.stdout.reconfigure(encoding="utf-8")
+    esegui(modo)
+
+
+if __name__ == "__main__":
+    main()

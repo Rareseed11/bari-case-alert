@@ -1,0 +1,19 @@
+{
+  "_nota": "Filtri di ricerca. Modifica questi valori per cambiare cosa ti viene notificato.",
+  "prezzo_max": 230000,
+  "mq_min": 70,
+  "locali_min": 3,
+  "zone": ["poggiofranco", "picone", "japigia", "san pasquale", "mungivacca"],
+  "escludi_piano_terra": true,
+  "escludi_ultimo_piano": true,
+  "richiedi_ascensore": true,
+  "notifica_se_piano_o_ascensore_sconosciuto": true,
+  "parole_escluse": ["nuda propriet", "asta giudiziaria", "all'asta", "box auto in vendita", "locale commerciale"],
+  "siti_attivi": ["tecnocasa", "professionecasa", "remax", "gabetti", "vistocasa", "iconacasa", "email"],
+  "email": {
+    "server_imap": "imap.gmail.com",
+    "cartella": "INBOX",
+    "giorni_da_controllare": 3,
+    "mittenti": ["immobiliare.it", "idealista.it", "idealista.com"]
+  }
+}
