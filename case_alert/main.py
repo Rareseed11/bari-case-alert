@@ -22,6 +22,7 @@ from .common import Annuncio, leggi_dettaglio_generico, nuova_sessione, scarica,
 from .email_avvisi import leggi_email
 from .filtri import filtri_base, filtri_piano, impronta
 from .fonti import FONTI, non_disponibile
+from .ocr import foto_non_disponibile
 from .notifica import formatta, invia_telegram
 
 RADICE = Path(__file__).resolve().parent.parent
@@ -123,7 +124,21 @@ def valuta(a: Annuncio, cfg, sessione) -> tuple[bool, str]:
             # stata caricata bene
             print(f"Piano non trovato, riprovo al prossimo controllo: {a.url}")
             return None, "piano non trovato nella scheda"
-    return filtri_piano(a, cfg, finale=True)
+    ok, motivo = filtri_piano(a, cfg, finale=True)
+    if not ok:
+        return ok, motivo
+    # Ultimo controllo, solo per chi ha superato tutti i filtri: la scritta
+    # "VENDUTO" / "IN TRATTATIVA" sulla prima foto.
+    if cfg.get("leggi_scritte_sulla_foto", True) and a.foto:
+        try:
+            scritta = foto_non_disponibile(a.foto, sessione)
+        except Exception as e:  # se l'OCR non va, non blocchiamo l'annuncio
+            print(f"Foto non letta ({a.url}): {e}")
+            scritta = ""
+        if scritta:
+            print(f"Scritta '{scritta}' sulla foto: scarto {a.url}")
+            return False, f"foto con scritta {scritta}"
+    return True, ""
 
 
 def esegui(modo: str):

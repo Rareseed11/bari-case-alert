@@ -38,6 +38,7 @@ class Annuncio:
     lon: Optional[float] = None
     testo: str = ""           # descrizione breve, usata per le parole escluse
     zona_stimata: bool = False  # True se la zona è dedotta dalle coordinate
+    foto: str = ""            # URL della prima foto (per leggere "VENDUTO" ecc.)
     dettaglio_letto: bool = False
     note: list = field(default_factory=list)
 

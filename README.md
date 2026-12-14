@@ -24,6 +24,12 @@ case vendute o in trattativa.
 Immobiliare.it e Idealista bloccano i programmi automatici, quindi lo script
 legge le email di avviso che i due portali ti mandano.
 
+**Case vendute o in trattativa:** vengono scartate usando lo stato indicato dal
+sito, il nome della foto e, come ultimo controllo, **leggendo la scritta sulla
+prima foto** ("VENDUTO", "IN TRATTATIVA"...) con un OCR gratuito (RapidOCR).
+La foto viene letta solo per gli annunci che hanno già superato tutti gli
+altri filtri. Si disattiva con `"leggi_scritte_sulla_foto": false`.
+
 Ogni messaggio Telegram riporta prezzo, mq, €/mq, piano e ascensore. Gli
 annunci senza piano indicato vengono scartati, perché potrebbero essere piani
 terra. Se manca solo l'ascensore, l'annuncio arriva con l'avviso

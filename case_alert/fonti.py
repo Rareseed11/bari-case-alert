@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from urllib.parse import urljoin
 
 from .common import (Annuncio, interpreta_piano, normalizza, numero, scarica, soup)
 
@@ -67,6 +68,7 @@ def leggi_tecnocasa(sessione, cfg):
                     titolo=e.get("title", ""), zona=zona, indirizzo=sub.split(" - ")[0],
                     prezzo=numero(e.get("price")), mq=numero(e.get("surface")),
                     locali=numero(e.get("rooms")), testo=sub,
+                    foto=((e.get("images") or [{}])[0].get("url") or {}).get("gallery_media", ""),
                 ))
             pagina += 1
     return risultati
@@ -111,6 +113,7 @@ def leggi_professionecasa(sessione, cfg):
                 prezzo=numero(it.select_one("h6").get_text() if it.select_one("h6") else None),
                 mq=numero(car.get("superficie")), locali=numero(car.get("locali")),
                 testo=p.get_text(" ", strip=True) if p else "",
+                foto=(foto.get("data-src") or foto.get("src") or "") if foto else "",
             ))
         if len(schede) < 12:  # ultima pagina (12 annunci per pagina)
             break
@@ -155,6 +158,7 @@ def leggi_remax(sessione, cfg):
                     fonte="remax", id=href.rstrip("/").split("-")[-2] + "-" + href.rstrip("/").split("-")[-1],
                     url=href, titolo=titolo, zona=titolo.split(",")[-1].strip() if "," in titolo else "",
                     indirizzo=indirizzo, prezzo=prezzo, mq=mq, locali=locali, testo=titolo,
+                    foto=(a.find("img").get("src") or "").replace("/fit-in/2048x0/", "/fit-in/1024x0/") if a.find("img") else "",
                 )
                 interpreta_piano(an, piano)
                 risultati.append(an)
@@ -232,6 +236,7 @@ def leggi_gabetti(sessione, cfg):
                 indirizzo=(d.get("address") or "").strip(), prezzo=numero(d.get("price")),
                 mq=numero(d.get("squareMeters") or f.get("surface")), locali=numero(d.get("rooms") or f.get("rooms")),
                 lat=d.get("lat"), lon=d.get("lon"), testo=f"{d.get('type', '')} {desc[:600]}",
+                foto=(d.get("images") or [""])[0],
             )
             interpreta_piano(an, str(f.get("floor") or ""))
             if f.get("elevator") is not None:
@@ -304,6 +309,7 @@ def leggi_vistocasa(sessione, cfg):
                 titolo=titolo, zona=titolo.split(" - ")[0] if " - " in titolo else "",
                 prezzo=next((numero(p) for p in parti if "€" in p or re.fullmatch(r"\d{1,3}(\.\d{3})+\s*\S*", p)), None),
                 mq=mq, locali=locali, testo=" ".join(parti[:12]),
+                foto=urljoin(url, foto.get("src", "")).replace("/immobili_small/", "/immobili/") if foto else "",
             )
             interpreta_piano(an, valore_prima("piano") or "")
             risultati.append(an)
@@ -353,6 +359,7 @@ def leggi_iconacasa(sessione, cfg):
             lat=float(d["latitude"]) if d.get("latitude") else None,
             lon=float(d["longitude"]) if d.get("longitude") else None,
             testo=f"{d.get('cat_title', '')} {d.get('title', '')} {d.get('short_description', '')}",
+            foto=("https://www.iconacasa.com" + d["img"].replace("_thumb", "")) if d.get("img") else "",
         ))
     return risultati
 

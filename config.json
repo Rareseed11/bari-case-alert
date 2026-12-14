@@ -9,6 +9,7 @@
   "escludi_ultimo_piano": true,
   "richiedi_ascensore": true,
   "notifica_se_ascensore_sconosciuto": true,
+  "leggi_scritte_sulla_foto": true,
   "parole_escluse": ["nuda propriet", "asta giudiziaria", "all'asta", "box auto in vendita", "locale commerciale"],
   "siti_attivi": ["tecnocasa", "professionecasa", "remax", "gabetti", "vistocasa", "iconacasa", "email"],
   "email": {
