@@ -3132,6 +3132,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-14"
   },
+  "vistocasa:10178": {
+   "notificato": false,
+   "prezzo": 128000,
+   "trovato_il": "2026-12-14",
+   "visto_il": "2026-12-14"
+  },
   "vistocasa:10192": {
    "notificato": false,
    "prezzo": 320000,
@@ -3900,6 +3906,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-14"
   },
+  "vistocasa:10613": {
+   "notificato": false,
+   "prezzo": 185000,
+   "trovato_il": "2026-12-14",
+   "visto_il": "2026-12-14"
+  },
   "vistocasa:10614": {
    "notificato": false,
    "prezzo": 98000,
@@ -4555,5 +4567,5 @@
   "230k-114mq-p5": "tecnocasa:61231140",
   "230k-95mq-p6": "iconacasa:31986"
  },
- "ultimo_controllo": "2026-12-14T19:02:37"
+ "ultimo_controllo": "2026-12-14T20:02:47"
 }
