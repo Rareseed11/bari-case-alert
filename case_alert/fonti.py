@@ -15,6 +15,17 @@ from .common import (Annuncio, interpreta_piano, normalizza, numero, scarica, so
 
 MAX_PAGINE = 25  # limite di sicurezza per ogni elenco paginato
 
+# Parole con cui le agenzie segnano, nella foto o in un'etichetta, le case
+# non più disponibili.
+NON_DISPONIBILE = re.compile(
+    r"vendut|trattativ|compromess|propost[ae]\s*(accettat|in corso)|sotto\s*offerta|opzionat|aggiudicat",
+    re.I,
+)
+
+
+def non_disponibile(*testi) -> bool:
+    return any(t and NON_DISPONIBILE.search(t) for t in testi)
+
 
 def ripara_codifica(t: str) -> str:
     """Corregge testo con codifica doppia (es. 'NovitÃ' -> 'Novità')."""
@@ -85,6 +96,11 @@ def leggi_professionecasa(sessione, cfg):
             if not a:
                 continue
             href = a["href"]
+            # La prima foto porta la scritta "TRATTATIVA IN CORSO", "VENDUTO"...
+            # anche nel nome del file (attributo alt).
+            foto = it.find("img")
+            if foto and non_disponibile(foto.get("alt"), foto.get("data-src"), foto.get("src")):
+                continue
             car = {li.get("class", [""])[0]: li.get_text(" ", strip=True) for li in it.select(".caratteristiche-immobile li")}
             p = it.select_one("p")
             risultati.append(Annuncio(
@@ -247,7 +263,7 @@ def leggi_vistocasa(sessione, cfg):
     # file (es. "VENDUTO X SITO WEB.jpg", "IN TRATTATIVA ....jpg").
     non_disponibili = {
         m.get("id") for m in s.find_all("marker")
-        if re.search(r"vendut|trattativ|compromess", (m.get("img_small") or ""), re.I)
+        if non_disponibile(m.get("img_small"))
     }
     for pagina in range(1, MAX_PAGINE + 1):
         for a in s.select('a[href^="immobile.aspx?ArticoliId="]'):
@@ -263,6 +279,11 @@ def leggi_vistocasa(sessione, cfg):
             parti = [ripara_codifica(p.strip()) for p in box.get_text("|", strip=True).split("|")]
             titolo = next((p for p in parti if " in Vendita" in p or " in Affitto" in p), "")
             if "in Affitto" in titolo:
+                continue
+            # etichetta "In Trattativa" sulla scheda, o foto "VENDUTO..."
+            etichette = [e.get_text(" ", strip=True) for e in box.select(".linguetta")]
+            foto = box.find("img")
+            if non_disponibile(*etichette, foto.get("src") if foto else ""):
                 continue
 
             def valore_prima(etichetta):

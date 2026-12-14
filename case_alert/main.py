@@ -18,16 +18,17 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from .common import Annuncio, leggi_dettaglio_generico, nuova_sessione, scarica
+from .common import Annuncio, leggi_dettaglio_generico, nuova_sessione, scarica, soup
 from .email_avvisi import leggi_email
 from .filtri import filtri_base, filtri_piano, impronta
-from .fonti import FONTI
+from .fonti import FONTI, non_disponibile
 from .notifica import formatta, invia_telegram
 
 RADICE = Path(__file__).resolve().parent.parent
 FILE_STATO = RADICE / "data" / "visti.json"
 FONTI_EMAIL = {"immobiliare", "idealista"}
 FONTI_PIANO_IN_SCHEDA = {"tecnocasa", "professionecasa", "iconacasa"}
+FONTI_STATO_IN_SCHEDA = {"professionecasa"}
 MAX_TENTATIVI = 3
 GIORNI_MEMORIA = 120  # dopo quanto dimenticare un annuncio non più presente
 
@@ -102,12 +103,21 @@ def valuta(a: Annuncio, cfg, sessione) -> tuple[bool, str]:
     ok, motivo = filtri_base(a, cfg)
     if not ok:
         return ok, motivo
-    if not a.dettaglio_letto and (a.piano is None or a.ascensore is None or a.ultimo_piano is None):
+    if not a.dettaglio_letto and (a.piano is None or a.ascensore is None or a.ultimo_piano is None
+                                  or a.fonte in FONTI_STATO_IN_SCHEDA):
         try:
-            leggi_dettaglio_generico(a, scarica(sessione, a.url).text)
+            html = scarica(sessione, a.url).text
         except Exception as e:
             print(f"Scheda non letta, riprovo al prossimo controllo: {a.url} ({e})")
             return None, "scheda non letta"
+        if a.fonte in FONTI_STATO_IN_SCHEDA:
+            # Professionecasa: una foto della galleria dell'annuncio (di solito
+            # la prima) si chiama "TRATTATIVA IN CORSO.png", "VENDUTO.jpg"...
+            galleria = soup(html).select_one(".owl-carousel-lista-immobili")
+            for foto in (galleria.find_all("img") if galleria else []):
+                if non_disponibile(foto.get("alt")):
+                    return False, "venduto o in trattativa"
+        leggi_dettaglio_generico(a, html)
         if a.piano is None and a.fonte in FONTI_PIANO_IN_SCHEDA:
             # questi siti indicano sempre il piano: se manca, la pagina non è
             # stata caricata bene
