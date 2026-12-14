@@ -5,8 +5,9 @@ su **Telegram** quando ne esce uno che rispetta i tuoi filtri.
 
 **Filtri attuali** (si cambiano in [`config.json`](config.json)):
 vendita · Poggiofranco, Picone, Japigia, San Pasquale, Mungivacca ·
-max 230.000 € · almeno 70 mq · almeno 3 locali · niente piano terra né ultimo
-piano · con ascensore.
+max 230.000 € · almeno 70 mq · almeno 3 locali · dal 1° piano in su (niente
+terra, rialzato, seminterrato) e non ultimo piano · con ascensore · niente
+case vendute o in trattativa.
 
 ## Da dove prende gli annunci
 
@@ -23,9 +24,10 @@ piano · con ascensore.
 Immobiliare.it e Idealista bloccano i programmi automatici, quindi lo script
 legge le email di avviso che i due portali ti mandano.
 
-Ogni messaggio Telegram riporta prezzo, mq, €/mq, piano e ascensore. Se il sito
-non indica piano o ascensore, l'annuncio arriva comunque con l'avviso
-"⚠️ da verificare", così non perdi niente. Se la stessa casa compare su più
+Ogni messaggio Telegram riporta prezzo, mq, €/mq, piano e ascensore. Gli
+annunci senza piano indicato vengono scartati, perché potrebbero essere piani
+terra. Se manca solo l'ascensore, l'annuncio arriva con l'avviso
+"⚠️ ascensore da verificare". Se la stessa casa compare su più
 siti, ricevi **un solo messaggio** con tutti i link. Se un annuncio già visto
 **abbassa il prezzo**, ricevi un messaggio "📉 prezzo ribassato".
 

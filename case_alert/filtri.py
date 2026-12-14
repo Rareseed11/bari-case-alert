@@ -55,17 +55,22 @@ def filtri_base(a: Annuncio, cfg: dict) -> tuple[bool, str]:
 
 
 def filtri_piano(a: Annuncio, cfg: dict, finale: bool = True) -> tuple[bool, str]:
-    """Piano e ascensore. Con finale=False scarta solo i casi certi."""
-    if cfg.get("escludi_piano_terra") and a.piano is not None and a.piano <= 0:
+    """Piano e ascensore. Con finale=False scarta solo i casi certi
+    (prima di aver letto la pagina di dettaglio)."""
+    piano_minimo = cfg.get("piano_minimo", 1)
+    if a.piano is not None and a.piano < piano_minimo:
         return False, f"piano {a.piano_testo or a.piano}"
     if cfg.get("escludi_ultimo_piano") and a.ultimo_piano:
         return False, "ultimo piano"
     if cfg.get("richiedi_ascensore") and a.ascensore is False:
         return False, "senza ascensore"
-    if finale and not cfg.get("notifica_se_piano_o_ascensore_sconosciuto", True):
+    if finale:
+        # Piano non indicato (o "multipiano", "più livelli"): potrebbe essere
+        # un piano terra, quindi l'annuncio viene scartato.
         if a.piano is None:
             return False, "piano sconosciuto"
-        if cfg.get("richiedi_ascensore") and a.ascensore is None:
+        if cfg.get("richiedi_ascensore") and a.ascensore is None \
+                and not cfg.get("notifica_se_ascensore_sconosciuto", True):
             return False, "ascensore sconosciuto"
     return True, ""
 

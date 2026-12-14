@@ -27,6 +27,8 @@ from .notifica import formatta, invia_telegram
 RADICE = Path(__file__).resolve().parent.parent
 FILE_STATO = RADICE / "data" / "visti.json"
 FONTI_EMAIL = {"immobiliare", "idealista"}
+FONTI_PIANO_IN_SCHEDA = {"tecnocasa", "professionecasa", "iconacasa"}
+MAX_TENTATIVI = 3
 GIORNI_MEMORIA = 120  # dopo quanto dimenticare un annuncio non più presente
 
 
@@ -104,7 +106,13 @@ def valuta(a: Annuncio, cfg, sessione) -> tuple[bool, str]:
         try:
             leggi_dettaglio_generico(a, scarica(sessione, a.url).text)
         except Exception as e:
-            a.note.append(f"dettaglio non letto: {e}")
+            print(f"Scheda non letta, riprovo al prossimo controllo: {a.url} ({e})")
+            return None, "scheda non letta"
+        if a.piano is None and a.fonte in FONTI_PIANO_IN_SCHEDA:
+            # questi siti indicano sempre il piano: se manca, la pagina non è
+            # stata caricata bene
+            print(f"Piano non trovato, riprovo al prossimo controllo: {a.url}")
+            return None, "piano non trovato nella scheda"
     return filtri_piano(a, cfg, finale=True)
 
 
@@ -137,6 +145,13 @@ def esegui(modo: str):
             ok = False
         else:
             ok, motivo = valuta(a, cfg, sessione)
+            if ok is None:
+                riprova = stato.setdefault("riprova", {})
+                riprova[a.chiave] = riprova.get(a.chiave, 0) + 1
+                if riprova[a.chiave] < MAX_TENTATIVI:
+                    continue  # non lo memorizziamo: verrà riprovato
+                ok = False  # dopo 3 tentativi lo scartiamo
+            stato.get("riprova", {}).pop(a.chiave, None)
         stato["annunci"][a.chiave] = {"prezzo": a.prezzo, "visto_il": oggi,
                                       "trovato_il": (prec or {}).get("trovato_il", oggi),
                                       "notificato": bool(ok)}

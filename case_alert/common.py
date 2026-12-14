@@ -58,11 +58,21 @@ def nuova_sessione() -> requests.Session:
     return s
 
 
-def scarica(sessione: requests.Session, url: str, **kw) -> requests.Response:
-    time.sleep(PAUSA_SECONDI)
-    r = sessione.get(url, timeout=30, **kw)
-    r.raise_for_status()
-    return r
+def scarica(sessione: requests.Session, url: str, tentativi: int = 3, **kw) -> requests.Response:
+    """GET con pausa di cortesia e nuovi tentativi se il sito è lento o
+    risponde con un errore temporaneo."""
+    for n in range(tentativi):
+        time.sleep(PAUSA_SECONDI * (1 + 3 * n))
+        try:
+            r = sessione.get(url, timeout=45, **kw)
+            if r.status_code in (429, 500, 502, 503, 504) and n < tentativi - 1:
+                continue
+            r.raise_for_status()
+            return r
+        except (requests.ConnectionError, requests.Timeout):
+            if n == tentativi - 1:
+                raise
+    raise RuntimeError(f"impossibile scaricare {url}")
 
 
 def soup(html: str) -> BeautifulSoup:

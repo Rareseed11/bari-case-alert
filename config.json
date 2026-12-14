@@ -4,10 +4,11 @@
   "mq_min": 70,
   "locali_min": 3,
   "zone": ["poggiofranco", "picone", "japigia", "san pasquale", "mungivacca"],
-  "escludi_piano_terra": true,
+  "_nota_piano": "piano_minimo 1 = niente piano terra, rialzato o seminterrato. Gli annunci senza piano indicato vengono scartati.",
+  "piano_minimo": 1,
   "escludi_ultimo_piano": true,
   "richiedi_ascensore": true,
-  "notifica_se_piano_o_ascensore_sconosciuto": true,
+  "notifica_se_ascensore_sconosciuto": true,
   "parole_escluse": ["nuda propriet", "asta giudiziaria", "all'asta", "box auto in vendita", "locale commerciale"],
   "siti_attivi": ["tecnocasa", "professionecasa", "remax", "gabetti", "vistocasa", "iconacasa", "email"],
   "email": {
