@@ -58,7 +58,8 @@ ogni modifica al codice o a `config.json`. Contiene:
   trattativa" dal sito (etichetta, nome della foto o scritta sulla foto).
   Non arriva il messaggio Telegram; vengono ricontrollate ogni giorno e, se
   tornano libere, arriva il messaggio "✅ non è più in trattativa". Le case
-  vendute o tolte dal sito spariscono dalla pagina.
+  vendute o tolte dal sito spariscono dalla pagina. Se il sito dice "in
+  trattativa" ma la foto dice "VENDUTO", vale la foto.
 
 Su Telegram arrivano solo le case nuove e i ribassi di prezzo.
 
