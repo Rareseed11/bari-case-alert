@@ -15,7 +15,7 @@
   "email": {
     "server_imap": "imap.gmail.com",
     "cartella": "INBOX",
-    "giorni_da_controllare": 3,
+    "giorni_da_controllare": 7,
     "mittenti": ["immobiliare.it", "idealista.it", "idealista.com"]
   }
 }

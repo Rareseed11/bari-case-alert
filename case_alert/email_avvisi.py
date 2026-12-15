@@ -111,6 +111,22 @@ def annunci_da_html(corpo: str, sessione: requests.Session, domini_sconosciuti=N
     return list(trovati.values())
 
 
+def _cartella(imap, predefinita: str) -> str:
+    """Su Gmail usa "Tutti i messaggi" (trova gli avvisi anche se archiviati o
+    spostati da un filtro); il nome cambia con la lingua, quindi la cerchiamo
+    per il suo attributo \\All."""
+    try:
+        _, righe = imap.list()
+        for r in righe or []:
+            r = r.decode("utf-8", "replace")
+            if "\\All" in r:
+                nome = r.rsplit(' "/" ', 1)[-1].strip()
+                return nome if nome.startswith('"') else f'"{nome}"'
+    except Exception:
+        pass
+    return predefinita
+
+
 def leggi_email(cfg: dict) -> list[Annuncio]:
     utente = os.environ.get("EMAIL_UTENTE")
     password = os.environ.get("EMAIL_PASSWORD_APP")
@@ -124,7 +140,7 @@ def leggi_email(cfg: dict) -> list[Annuncio]:
     risultati = []
     with imaplib.IMAP4_SSL(c.get("server_imap", "imap.gmail.com")) as imap:
         imap.login(utente, password)
-        imap.select(c.get("cartella", "INBOX"), readonly=True)  # non segna come lette
+        imap.select(_cartella(imap, c.get("cartella", "INBOX")), readonly=True)  # non segna come lette
         for mittente in c.get("mittenti", []):
             _, dati = imap.search(None, "SINCE", dal, "FROM", f'"{mittente}"')
             numeri = dati[0].split()
