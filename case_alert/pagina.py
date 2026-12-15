@@ -364,20 +364,23 @@ disponi();
 
 SYNC = r'''
 <script type="module">
-// Lista condivisa: preferite e scartate salvate su Firebase (Firestore) nel
-// documento liste/<codice>. Il codice lo sceglie chi usa la lista e resta nel
-// browser: non è scritto nella pagina.
+// Lista condivisa: ognuno entra con il proprio account Google; preferite e
+// scartate stanno su Firebase (Firestore) nel documento liste/condivisa.
+// Chi può leggerla e modificarla lo decidono le regole di Firestore
+// (elenco degli indirizzi email autorizzati, nella console di Firebase).
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-const db = getFirestore(initializeApp(__CONFIG__));
+const app = initializeApp(__CONFIG__);
+const auth = getAuth(app), db = getFirestore(app);
+const rif = doc(db, 'liste', 'condivisa');
 const btn = document.getElementById('lista-btn'), stato = document.getElementById('lista-stato');
-let rif = null, stop = null;
+let attiva = false, stop = null;
 const scrivi = (t, errore) => { stato.textContent = t; stato.classList.toggle('errore', !!errore); };
 
-async function collega(codice) {
-  if (stop) stop();
-  rif = doc(db, 'liste', codice);
+async function collega(utente) {
   scrivi('Collegamento…');
   try {
     const d = await getDoc(rif);
@@ -395,51 +398,51 @@ async function collega(codice) {
       const v = x.data() || {};
       window.applicaLista(v.preferite, v.scartate);
       scrivi('👥 Lista condivisa attiva');
-    }, e => scrivi('⚠️ Lista condivisa non raggiungibile', true));
-    localStorage.setItem('codice-lista', codice);
-    btn.textContent = '👥 Lista condivisa ✓';
+    }, () => scrivi('⚠️ Lista condivisa non raggiungibile', true));
+    attiva = true;
   } catch (e) {
     console.error(e);
-    scrivi('⚠️ Codice non valido o lista non raggiungibile', true);
-    rif = null;
+    attiva = false;
+    scrivi(e.code === 'permission-denied'
+      ? '⛔ ' + utente.email + ' non è autorizzato: chiedi di essere aggiunto'
+      : '⚠️ Lista condivisa non raggiungibile', true);
   }
 }
 
 window.inviaModifiche = async modifiche => {
-  if (!rif) return;
+  if (!attiva) return;
   const agg = { aggiornato: serverTimestamp() };
   for (const [lista, id, aggiungi] of modifiche) agg[lista] = aggiungi ? arrayUnion(id) : arrayRemove(id);
   try { await updateDoc(rif, agg); } catch (e) { scrivi('⚠️ Modifica non salvata online', true); }
 };
 
+onAuthStateChanged(auth, utente => {
+  if (stop) { stop(); stop = null; }
+  attiva = false;
+  if (utente) {
+    btn.textContent = '👤 ' + (utente.displayName || utente.email).split(' ')[0] + ' · Esci';
+    collega(utente);
+  } else {
+    btn.textContent = '👥 Accedi con Google';
+    scrivi('per la lista condivisa');
+  }
+});
+getRedirectResult(auth).catch(e => scrivi('⚠️ Accesso non riuscito', true));
+
 btn.addEventListener('click', async () => {
-  const attuale = localStorage.getItem('codice-lista');
-  if (attuale && rif) {
-    const scelta = prompt('Lista condivisa attiva.\n\nScrivi 1 per invitare qualcuno (copia il link con il codice)\nScrivi 2 per scollegare questo telefono', '1');
-    if (scelta === '1') {
-      const link = location.origin + location.pathname + '#lista=' + encodeURIComponent(attuale);
-      if (navigator.share) navigator.share({ title: 'Case a Bari', text: 'La nostra lista di case', url: link }).catch(() => {});
-      else { await navigator.clipboard.writeText(link); alert('Link copiato: mandalo solo a chi deve vedere la lista.'); }
-    } else if (scelta === '2') {
-      if (stop) stop(); rif = null; localStorage.removeItem('codice-lista');
-      btn.textContent = '👥 Lista condivisa'; scrivi('');
-    }
+  if (auth.currentUser) {
+    if (confirm('Vuoi uscire? Le preferite resteranno su questo telefono.')) signOut(auth);
     return;
   }
-  const codice = (prompt('Codice della lista condivisa (almeno 12 caratteri, uguale per tutti quelli che la usano):', '') || '').trim();
-  if (!codice) return;
-  if (codice.length < 12) { alert('Il codice deve avere almeno 12 caratteri.'); return; }
-  collega(codice);
+  const google = new GoogleAuthProvider();
+  google.setCustomParameters({ prompt: 'select_account' });
+  try {
+    await signInWithPopup(auth, google);
+  } catch (e) {
+    if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) signInWithRedirect(auth, google);
+    else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') scrivi('⚠️ Accesso non riuscito', true);
+  }
 });
-
-// collegamento automatico: da un link di invito (#lista=...) o dal codice già salvato
-const dalLink = new URLSearchParams(location.hash.slice(1)).get('lista');
-if (dalLink && dalLink.length >= 12) {
-  history.replaceState(null, '', location.pathname);   // il codice non resta nella barra degli indirizzi
-  collega(dalLink);
-} else if (localStorage.getItem('codice-lista')) {
-  collega(localStorage.getItem('codice-lista'));
-}
 </script>'''
 
 
@@ -475,7 +478,7 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
 
     fb = cfg.get("firebase")
     sync = SYNC.replace("__CONFIG__", json.dumps(fb)) if fb else ""
-    pulsante_lista = ('<p class="lista"><button id="lista-btn" class="chip">👥 Lista condivisa</button> '
+    pulsante_lista = ('<p class="lista"><button id="lista-btn" class="chip">👥 Accedi con Google</button> '
                       '<span id="lista-stato" class="sotto"></span></p>') if fb else ""
     pagina = f"""<!DOCTYPE html>
 <html lang="it">
