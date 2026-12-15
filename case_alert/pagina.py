@@ -238,6 +238,7 @@ h1 span { color:var(--accento); }
 #lista-btn { font:inherit; font-weight:600; font-size:.85rem; padding:8px 14px; border-radius:999px; border:1px solid var(--linea);
              background:var(--carta); color:var(--testo); cursor:pointer; box-shadow:var(--ombra); }
 #lista-stato { font-size:.8rem; color:var(--tenue); }
+#lista-stato:empty { display:none; }
 #lista-stato.ok::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--verde); margin-right:6px; vertical-align:1px; }
 #lista-stato.errore { color:var(--rosso); }
 details.mappa { margin-top:20px; background:var(--carta); border-radius:var(--raggio); box-shadow:var(--ombra); overflow:hidden; }
@@ -492,8 +493,8 @@ onAuthStateChanged(auth, utente => {
     btn.textContent = (utente.displayName || utente.email).split(' ')[0] + ' · Esci';
     collega(utente);
   } else {
-    btn.textContent = 'Accedi con Google';
-    scrivi('per la lista condivisa');
+    btn.textContent = 'Accedi con Google per la lista condivisa';
+    scrivi('');
   }
 });
 getRedirectResult(auth).catch(e => scrivi('Accesso non riuscito', true));
@@ -544,7 +545,7 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
 
     fb = cfg.get("firebase")
     sync = SYNC.replace("__CONFIG__", json.dumps(fb)) if fb else ""
-    pulsante_lista = ('<p class="lista"><span id="lista-stato"></span><button id="lista-btn">Accedi con Google</button></p>'
+    pulsante_lista = ('<p class="lista"><span id="lista-stato"></span><button id="lista-btn">Accedi con Google per la lista condivisa</button></p>'
                       ) if fb else ""
     pagina = f"""<!DOCTYPE html>
 <html lang="it">
