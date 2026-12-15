@@ -53,7 +53,10 @@ ogni modifica al codice o a `config.json`. Contiene:
 - **mappa** (OpenStreetMap): posizione dalle coordinate del sito o
   dall'indirizzo (salvate in `data/coordinate.json`); se manca, centro del
   quartiere (cerchio tratteggiato);
-- **filtro Tutte le case / Nuove / In trattativa** in cima alla lista;
+- **filtro Tutte / Nuove / In trattativa / Visite** in cima alla lista
+  ("Visite" solo per chi è entrato con Google);
+- **stato della visita** (da chiamare, visita fissata con giorno e ora,
+  visitata) e **correzione di piano e ascensore**, condivisi nella lista;
 - **in trattativa**: case che rispettano i filtri ma sono segnate "in
   trattativa" dal sito (etichetta, nome della foto o scritta sulla foto).
   Non arriva il messaggio Telegram; vengono ricontrollate ogni giorno e, se

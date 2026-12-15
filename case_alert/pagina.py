@@ -194,7 +194,7 @@ def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni, primo_gior
   data-data="{e(segnalata)}" data-nuova="{1 if nuova else 0}" data-titolo="{e(titolo[:80])}"
   data-prezzo-testo="{e(_euro(i.get('prezzo')))}"{attr_pos}>
   <div class="foto">{foto_html}<div class="velo"></div>
-    <div class="tags">{''.join(etichette)}</div>
+    <div class="tags">{''.join(etichette)}<span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa">{ICO_STELLA}</button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">{ICO_X}{ICO_RIPRISTINA}</button>
@@ -207,6 +207,12 @@ def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni, primo_gior
     <ul class="dati">{dati_html}</ul>
     {'<div class="segnali">' + ''.join(segnali) + '</div>' if segnali else ''}
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -272,7 +278,7 @@ details.mappa summary .ico { color:var(--accento); font-size:1.15rem; }
          background:color-mix(in srgb, var(--sfondo) 78%, transparent); backdrop-filter:saturate(1.6) blur(14px);
          -webkit-backdrop-filter:saturate(1.6) blur(14px); border-bottom:1px solid var(--linea); }
 .viste { flex:1 0 100%; display:flex; padding:3px; border-radius:999px; background:var(--morbido); border:1px solid var(--linea); }
-.viste button { flex:1; font:inherit; font-size:.82rem; font-weight:600; padding:7px 6px; border:0; border-radius:999px;
+.viste button { flex:1; white-space:nowrap; font:inherit; font-size:.82rem; font-weight:600; padding:7px 6px; border:0; border-radius:999px;
                 background:transparent; color:var(--tenue); cursor:pointer; transition:background .15s, color .15s; }
 .viste button.attivo { background:var(--carta); color:var(--testo); box-shadow:0 1px 3px rgba(15,23,42,.12); }
 select { flex:1; min-width:0; font:inherit; font-size:.82rem; font-weight:500; padding:7px 30px 7px 12px; border-radius:999px; border:1px solid var(--linea);
@@ -292,6 +298,17 @@ h2 .conta { font-size:.75rem; font-weight:600; color:var(--tenue); background:va
 .tags { position:absolute; top:12px; left:12px; display:flex; gap:6px; }
 .tag { font-size:.72rem; font-weight:600; padding:4px 10px; border-radius:999px; color:#fff; backdrop-filter:blur(8px); }
 .tag.nuova { background:var(--accento); color:#fff; }
+.tag.visita { background:rgba(37,99,235,.92); }
+.tag.visita.chiamare { background:rgba(180,83,9,.92); }
+.tag.visita.visitata { background:rgba(71,85,105,.92); }
+.visita-riga { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; }
+.visita-riga label { display:flex; align-items:center; gap:8px; font-size:.88rem; font-weight:500; }
+.visita-riga select, .visita-riga input { flex:none; width:auto; font:inherit; font-size:16px; padding:6px 10px; border-radius:10px;
+  border:1px solid var(--linea); background:var(--carta); color:var(--testo); }
+.visita-riga .nota-errore { flex-basis:100%; margin:0; }
+.nota.aperta .visita-riga, .nota.correggi .visita-riga { display:none; }
+.viste button[data-vista=visite] { display:none; }
+body.connesso .viste button[data-vista=visite] { display:block; }
 .tag.via { background:rgba(220,38,38,.9); }
 .azioni { position:absolute; top:10px; right:10px; display:flex; gap:8px; }
 .azioni button { width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.25); display:grid; place-items:center;
@@ -386,7 +403,8 @@ function disponi() {
     c.querySelector('.scarta').title = scartate.has(id) ? 'Rimetti tra le case' : 'Non mi interessa';
     c.classList.toggle('nascosta', (zona !== 'tutte' && c.dataset.zona !== zona)
       || (vista === 'nuove' && c.dataset.nuova !== '1')
-      || (vista === 'trattativa' && c.dataset.sezione !== 'via'));
+      || (vista === 'trattativa' && c.dataset.sezione !== 'via')
+      || (vista === 'visite' && !c.dataset.visita));
     griglie[dove].appendChild(c);
   }
   for (const [nome, g] of Object.entries(griglie)) {
@@ -508,8 +526,34 @@ window.applicaDati = x => {
       v.hidden = !manca.length;
       v.querySelector('b').textContent = manca.join(' e ');
     }
+    // stato della visita
+    const vi = d.visita || {}, tag = c.querySelector('.tag.visita');
+    c.dataset.visita = vi.s || '';
+    const quando = vi.s === 'fissata' && vi.quando ? new Date(vi.quando) : null;
+    tag.hidden = !vi.s;
+    tag.className = 'tag visita ' + (vi.s || '');
+    tag.textContent = { chiamare: 'Da chiamare', visitata: 'Visitata', fissata: 'Visita fissata' }[vi.s] || '';
+    if (quando && !isNaN(quando)) tag.textContent = 'Visita ' + quando.toLocaleString('it-IT',
+      { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    tag.title = vi.da ? 'Inserito da ' + vi.da : '';
+    const sel = c.querySelector('.c-visita'), q = c.querySelector('.c-quando');
+    if (document.activeElement !== sel) sel.value = vi.s || '';
+    if (document.activeElement !== q) q.value = vi.quando || '';
+    q.hidden = sel.value !== 'fissata';
   }
+  disponi();
 };
+// Stato della visita: si salva appena si cambia
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if (!el.matches('.c-visita, .c-quando')) return;
+  const c = el.closest('.casa'), sel = c.querySelector('.c-visita'), q = c.querySelector('.c-quando');
+  q.hidden = sel.value !== 'fissata';
+  const errore = c.querySelector('.visita-errore');
+  errore.textContent = '';
+  window.salvaVisita(c.dataset.id, sel.value, sel.value === 'fissata' ? q.value : '')
+    .then(esito => { if (esito !== true) errore.textContent = esito; });
+});
 // Chiamata dalla lista condivisa quando arrivano i dati dal database
 window.applicaLista = (p, s) => {
   preferite = new Set(p || []); scartate = new Set(s || []);
@@ -608,13 +652,32 @@ async function collega(utente) {
 
 // Salva (o cancella, se il testo è vuoto) la nota di una casa
 // Salva piano e ascensore corretti a mano ('' = non so)
+const nome = u => (u.displayName || u.email).split(' ')[0];
+// dati.<casa> = { piano, ascensore, da, il, visita: { s, quando, da, il } }
+async function salvaCampi(id, campi) {
+  const args = [];
+  for (const [k, v] of Object.entries(campi)) args.push(new FieldPath('dati', id, k), v === '' || v == null ? deleteField() : v);
+  args.push('aggiornato', serverTimestamp());
+  await updateDoc(rif, ...args);
+}
+window.salvaVisita = async (id, s, quando) => {
+  const u = auth.currentUser;
+  if (!attiva || !u) return 'Non salvato: devi prima entrare con Google';
+  try {
+    await salvaCampi(id, { visita: s ? { s, quando: quando || '', da: nome(u), il: Date.now() } : '' });
+    return true;
+  } catch (e) {
+    console.error(e);
+    return e.code === 'permission-denied' ? 'Non salvato: le regole di Firebase non lo permettono'
+      : 'Non salvato: controlla la connessione e riprova';
+  }
+};
 window.salvaDati = async (id, piano, ascensore) => {
   const u = auth.currentUser;
   if (!attiva || !u) return 'Non salvato: devi prima entrare con Google';
-  const valore = piano || ascensore
-    ? { piano, ascensore, da: (u.displayName || u.email).split(' ')[0], il: Date.now() } : deleteField();
+  const chi = piano || ascensore ? nome(u) : '';
   try {
-    await updateDoc(rif, new FieldPath('dati', id), valore, 'aggiornato', serverTimestamp());
+    await salvaCampi(id, { piano, ascensore, da: chi, il: chi ? Date.now() : '' });
     return true;
   } catch (e) {
     console.error(e);
@@ -738,7 +801,7 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
 <main>
   <div class="barra">
     <div class="viste" role="tablist">
-      <button data-vista="tutte" class="attivo">Tutte le case</button><button data-vista="nuove">Nuove</button><button data-vista="trattativa">In trattativa</button>
+      <button data-vista="tutte" class="attivo">Tutte</button><button data-vista="nuove">Nuove</button><button data-vista="trattativa">In trattativa</button><button data-vista="visite">Visite</button>
     </div>
     <select id="zona" aria-label="Quartiere"><option value="tutte">Tutti i quartieri</option>{scelta_zone}</select>
     <select id="ordine" aria-label="Ordina">
