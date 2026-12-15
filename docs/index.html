@@ -5,26 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Case a Bari</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <style>
-:root { --sfondo:#f4f4f1; --carta:#fff; --testo:#1d1d1b; --tenue:#6b6b66; --verde:#1f7a4d; --rosso:#b3261e; --bordo:#e2e2dc; }
+:root { --sfondo:#f4f4f1; --carta:#fff; --testo:#1d1d1b; --tenue:#6b6b66; --verde:#1f7a4d; --rosso:#b3261e;
+        --giallo:#8a6100; --bordo:#e2e2dc; --oro:#e0a100; }
 @media (prefers-color-scheme: dark) {
-  :root { --sfondo:#161615; --carta:#22221f; --testo:#ecece8; --tenue:#a3a39c; --verde:#4cc38a; --rosso:#ff8a80; --bordo:#34342f; }
+  :root { --sfondo:#161615; --carta:#22221f; --testo:#ecece8; --tenue:#a3a39c; --verde:#4cc38a; --rosso:#ff8a80;
+          --giallo:#f0c050; --bordo:#34342f; --oro:#f5c542; }
 }
 * { box-sizing:border-box; }
 body { margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--sfondo); color:var(--testo); }
 header, main { max-width:1100px; margin:auto; padding:12px 16px; }
 h1 { margin:8px 0 4px; font-size:1.6rem; }
 .sotto { color:var(--tenue); font-size:.9rem; margin:0; }
-h2 { margin:20px 0 12px; font-size:1.2rem; }
+h2 { margin:22px 0 12px; font-size:1.2rem; }
 h2 span { color:var(--tenue); font-weight:normal; }
+.barra { position:sticky; top:0; z-index:500; background:var(--sfondo); padding:8px 0; display:flex; gap:8px; align-items:center; border-bottom:1px solid var(--bordo); }
+.chips { display:flex; gap:6px; overflow-x:auto; flex:1; scrollbar-width:none; }
+.chips::-webkit-scrollbar { display:none; }
+.chip { flex:none; }
+.chip { font:inherit; font-size:.85rem; padding:5px 11px; border-radius:99px; border:1px solid var(--bordo); background:var(--carta); color:var(--testo); cursor:pointer; }
+.chip.attivo { background:var(--testo); color:var(--sfondo); border-color:var(--testo); }
+select { flex:none; font:inherit; font-size:.85rem; padding:5px 8px; border-radius:8px; border:1px solid var(--bordo); background:var(--carta); color:var(--testo); }
+details.mappa { margin-top:14px; background:var(--carta); border:1px solid var(--bordo); border-radius:12px; overflow:hidden; }
+details.mappa summary { padding:10px 14px; cursor:pointer; font-weight:600; }
+#mappa { height:380px; }
+.legenda { font-size:.8rem; color:var(--tenue); padding:6px 14px 10px; }
 .griglia { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
-.casa { background:var(--carta); border:1px solid var(--bordo); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+.casa { background:var(--carta); border:1px solid var(--bordo); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; scroll-margin-top:64px; }
+.casa.evidenzia { outline:3px solid var(--oro); }
 .foto { position:relative; aspect-ratio:4/3; background:var(--bordo); }
 .foto img { width:100%; height:100%; object-fit:cover; display:block; }
 .tags { position:absolute; top:8px; left:8px; display:flex; gap:6px; }
 .tag { font-size:.75rem; font-weight:600; padding:3px 8px; border-radius:99px; color:#fff; }
 .tag.nuova { background:var(--verde); }
 .tag.via { background:var(--rosso); }
+.azioni { position:absolute; top:8px; right:8px; display:flex; gap:6px; }
+.azioni button { width:36px; height:36px; border-radius:50%; border:none; background:rgba(0,0,0,.55); color:#fff; font-size:1.1rem; cursor:pointer; }
+.casa.preferita .pref { background:var(--oro); color:#000; }
 .testo { padding:12px 14px 14px; display:flex; flex-direction:column; gap:4px; flex:1; }
 .prezzo { font-size:1.35rem; font-weight:700; }
 .prezzo small { font-size:.8rem; font-weight:normal; color:var(--tenue); }
@@ -32,6 +51,11 @@ h3 { margin:0; font-size:1rem; font-weight:600; }
 .testo p { margin:0; font-size:.92rem; }
 .dove, .trovata { color:var(--tenue); }
 .trovata { font-size:.8rem !important; }
+.segnale { font-size:.85rem; font-weight:600; }
+.segnale s { font-weight:normal; color:var(--tenue); }
+.segnale.giu, .segnale.buono { color:var(--verde); }
+.segnale.su { color:var(--rosso); }
+.segnale.verifica { color:var(--giallo); font-weight:normal; }
 .links { margin-top:auto; padding-top:8px; display:flex; flex-wrap:wrap; gap:6px; }
 .link { text-decoration:none; font-size:.85rem; font-weight:600; color:var(--verde); border:1px solid var(--verde); border-radius:8px; padding:4px 10px; }
 .link.via { color:var(--tenue); border-color:var(--bordo); text-decoration:line-through; }
@@ -39,439 +63,749 @@ h3 { margin:0; font-size:1rem; font-weight:600; }
 .venduta img { filter:grayscale(1); }
 .venduta .link { color:var(--tenue); border-color:var(--bordo); }
 .vuoto { color:var(--tenue); }
+.nascosta { display:none !important; }
+#scartate .casa { opacity:.6; }
+button.mostra { font:inherit; color:var(--tenue); background:none; border:none; text-decoration:underline; cursor:pointer; padding:0; }
 </style>
 </head>
 <body>
 <header>
   <h1>🏠 Case a Bari</h1>
-  <p class="sotto">Aggiornata il 15/12/2026 alle 12:04 · si aggiorna ogni ora dalle 7 alle 23</p>
+  <p class="sotto">Aggiornata il 15/12/2026 alle 12:07 · si aggiorna ogni ora dalle 7 alle 23</p>
   <p class="sotto">Poggiofranco, Picone, Japigia, San Pasquale, Mungivacca · fino a 230.000 € · almeno 70 mq e 3 locali · dal 1° piano, non ultimo piano, con ascensore</p>
+  <details class="mappa"><summary>🗺️ Mappa delle case</summary><div id="mappa"></div>
+    <div class="legenda">🟢 disponibile · 🟡 preferita · 🔴 non più disponibile · cerchio tratteggiato = posizione approssimativa (centro del quartiere)</div>
+  </details>
 </header>
 <main>
-  <h2>🆕 NEWS <span>(ultimi 3 giorni: 1)</span></h2>
-  <div class="griglia">
-<article class="casa">
-  <div class="foto"><div class="tags"><span class="tag nuova">Nuova</span></div></div>
+  <div class="barra">
+    <div class="chips"><button class="chip attivo" data-zona="tutte">Tutte</button><button class="chip" data-zona="poggiofranco">Poggiofranco</button><button class="chip" data-zona="picone">Picone</button><button class="chip" data-zona="japigia">Japigia</button><button class="chip" data-zona="san pasquale">San Pasquale</button><button class="chip" data-zona="mungivacca">Mungivacca</button></div>
+    <select id="ordine" aria-label="Ordina">
+      <option value="recenti">Più recenti</option>
+      <option value="prezzo-su">Prezzo più basso</option>
+      <option value="prezzo-giu">Prezzo più alto</option>
+      <option value="eurmq">€/mq più basso</option>
+    </select>
+  </div>
+  <section id="sez-pref" class="nascosta">
+    <h2>⭐ Preferite <span>(<span id="n-pref">0</span>)</span></h2>
+    <div class="griglia" id="pref"></div>
+  </section>
+  <h2>🆕 NEWS <span>(ultimi 3 giorni: <span id="n-news">1</span>)</span></h2>
+  <div class="griglia" id="news">
+<article class="casa" id="immobiliare-131340440" data-id="immobiliare-131340440" data-sezione="news"
+  data-zona="japigia" data-prezzo="205000" data-eurmq="2847"
+  data-data="2026-12-15" data-titolo="Trilocale via Giovanni Gentile 55I, Japigia, Bari" data-prezzo-testo="205.000 €" data-lat="41.107284" data-lon="16.913382" data-esatta="1">
+  <div class="foto"><div class="tags"><span class="tag nuova">Nuova</span></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
   <div class="testo">
     <div class="prezzo">205.000 € <small>2.847 €/mq</small></div>
-    <h3>﻿Trilocale via Giovanni Gentile 55I, Japigia, Bari﻿</h3>
+    <h3>Trilocale via Giovanni Gentile 55I, Japigia, Bari</h3>
     <p class="dove">📍 ?</p>
-    <p class="dati">72 mq · 3 locali · ascensore ?</p>
+    <p class="dati">72 mq · 3 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
     <p class="trovata">Segnalata il 15/12</p>
     <div class="links"><a class="link" href="https://www.immobiliare.it/annunci/131340440/" target="_blank" rel="noopener">Immobiliare.it</a></div>
   </div>
-</article></div>
-  <h2>🟢 Disponibili <span>(34)</span></h2>
-  <div class="griglia">
-<article class="casa">
-  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv4/estates/61236043/images/65292686/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">180.000 € <small>1.935 €/mq</small></div>
-    <h3>Trilocale in vendita</h3>
-    <p class="dove">📍 San Pasquale · Bari, Via Maria Cristina di Savoia</p>
-    <p class="dati">93 mq · 3 locali · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61236043.html" target="_blank" rel="noopener">Tecnocasa</a></div>
+</article><p class="vuoto">Nessuna casa nuova negli ultimi 3 giorni.</p></div>
+  <h2>🟢 Disponibili <span>(<span id="n-disp">34</span>)</span></h2>
+  <div class="griglia" id="disp">
+<article class="casa" id="gabetti-3339470" data-id="gabetti-3339470" data-sezione="disp"
+  data-zona="japigia" data-prezzo="215000" data-eurmq="1955"
+  data-data="2026-12-14" data-titolo="Appartamento in VIA MARESCIALLO VITTORIO MAGGIORE B7, Bari" data-prezzo-testo="215.000 €" data-lat="41.108033" data-lon="16.893376" data-esatta="1">
+  <div class="foto"><img src="https://api.gabettigroup.com/images-web/immobili/2/1743/3339470/884005f0-f905-4b30-9a82-14653a900e99_w.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
   </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv4/estates/61271298/images/66350135/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">195.000 € <small>1.950 €/mq</small></div>
-    <h3>Trilocale in vendita</h3>
-    <p class="dove">📍 San Pasquale · Bari, Via Francesco Lattanzio</p>
-    <p class="dati">100 mq · 3 locali · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61271298.html" target="_blank" rel="noopener">Tecnocasa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv4/estates/61284203/images/66728908/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">210.000 € <small>2.211 €/mq</small></div>
-    <h3>Trilocale in vendita</h3>
-    <p class="dove">📍 San Pasquale · Bari, Via Michele de Napoli</p>
-    <p class="dati">95 mq · 3 locali · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61284203.html" target="_blank" rel="noopener">Tecnocasa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-re-david-giuseppe-bari_0ceqgknoc4z6e875.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">220.000 € <small>1.760 €/mq</small></div>
-    <h3>Appartamento - AMPIO QUADRIVANI CON TERRAZZINO!</h3>
-    <p class="dove">📍 San Pasquale</p>
-    <p class="dati">125 mq · 4 locali · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.iconacasa.com/index.php/opportunita/property/35715-bari-san-pasquale-vendita-appartamento" target="_blank" rel="noopener">Icona Casa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-gaetano-postiglione-bari_we6pc802r59ss0fm.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">230.000 € <small>2.421 €/mq</small></div>
-    <h3>Appartamento - AMPIO TRIVANI IN VENDITA LIBERO SUBITO IN VIA POSTIGLIONE!</h3>
-    <p class="dove">📍 San Pasquale · Via Gaetano Postiglione</p>
-    <p class="dati">95 mq · 3 locali · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.iconacasa.com/index.php/opportunita/property/31986-bari-san-pasquale-vendita-appartamento-via-gaetano-postiglione" target="_blank" rel="noopener">Icona Casa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1059826/842dedfb6548.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">138.000 € <small>1.394 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, S. Pasquale</h3>
-    <p class="dove">📍 S. Pasquale · Via Raffaele Bovio 9</p>
-    <p class="dati">99 mq · 3 locali · piano 1° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-21260224-391" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1077178/10b6a43c2309.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">145.000 € <small>1.706 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, S. Pasquale</h3>
-    <p class="dove">📍 S. Pasquale · Via Nizza 66</p>
-    <p class="dati">85 mq · 3 locali · piano 1° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://west.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-45031035-2" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1097834/29cfb74d16a7.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">165.000 € <small>1.299 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, S. Pasquale</h3>
-    <p class="dove">📍 S. Pasquale · Via Giustino Fortunato 2</p>
-    <p class="dati">127 mq · 4 locali · piano 2° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://acquachiara.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-20031106-201" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1092057/849565ecd995.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">152.000 € <small>1.810 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, Poggiofranco</h3>
-    <p class="dove">📍 Poggiofranco · Via Mauro Amoruso 62/7</p>
-    <p class="dati">84 mq · 3 locali · piano 4° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-21260132-228" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1047332/70fe84f07141.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">170.000 € <small>1.683 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, Poggiofranco</h3>
-    <p class="dove">📍 Poggiofranco · Via Giovanni Modugno 25</p>
-    <p class="dati">101 mq · 3 locali · piano 2° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://acquachiara.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-20031118-2135" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1090501/55218deca3ea.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">195.000 € <small>1.806 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, Poggiofranco</h3>
-    <p class="dove">📍 Poggiofranco · Via Mauro Amoruso 62/7</p>
-    <p class="dati">108 mq · 3 locali · piano 4° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-21260132-222" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-giovanni-modugno-bari_lvifb4oh74y2wj44.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">198.000 € <small>2.084 €/mq</small></div>
-    <h3>Appartamento - Ampio 3 vani, doppia esposizione, con ascensore e cantinola.</h3>
-    <p class="dove">📍 Poggiofranco</p>
-    <p class="dati">95 mq · 3 locali · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.iconacasa.com/index.php/opportunita/property/46660-bari-poggiofranco-vendita-appartamento" target="_blank" rel="noopener">Icona Casa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1090502/94c6cc2b62bb.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">216.000 € <small>1.800 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, Poggiofranco</h3>
-    <p class="dove">📍 Poggiofranco · Via Mauro Amoruso 62/7</p>
-    <p class="dati">120 mq · 3 locali · piano 2° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-21260132-223" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1096387/3182bdeb0421.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">216.000 € <small>1.800 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, Poggiofranco</h3>
-    <p class="dove">📍 Poggiofranco · Via Mauro Amoruso 62/7</p>
-    <p class="dati">120 mq · 3 locali · piano 5° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-21260132-230" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/viale-concilio-vaticano-ii-bari_azx4pagdwk5yadl1.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">225.000 € <small>2.500 €/mq</small></div>
-    <h3>Appartamento - Ampio e luminoso 3 vani, doppia esposizione, con ascensore.</h3>
-    <p class="dove">📍 Poggiofranco</p>
-    <p class="dati">90 mq · 3 locali · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.iconacasa.com/index.php/opportunita/property/46567-bari-poggiofranco-vendita-appartamento" target="_blank" rel="noopener">Icona Casa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacc6/estates/61231140/images/65253529/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">230.000 € <small>2.018 €/mq</small></div>
-    <h3>Quadrilocale in vendita</h3>
-    <p class="dove">📍 Poggiofranco · Bari, Via Papa Giovanni Paolo I</p>
-    <p class="dati">114 mq · 4 locali · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61231140.html" target="_blank" rel="noopener">Tecnocasa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1097865/02e2fc2169cd.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">147.000 € <small>1.470 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, Picone</h3>
-    <p class="dove">📍 Picone · Via Antonio De Ferraris 20</p>
-    <p class="dati">100 mq · 3 locali · piano 2° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://west.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-45031037-3" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1078585/c79ee6ff7148.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">220.000 € <small>2.292 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, Picone</h3>
-    <p class="dove">📍 Picone</p>
-    <p class="dati">96 mq · 3 locali · piano 3° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://property.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-53011001-11" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1096093/c1bf1eb16aa1.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">155.000 € <small>1.722 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, Japigia</h3>
-    <p class="dove">📍 Japigia · Viale Japigia 81/A</p>
-    <p class="dati">90 mq · 3 locali · piano 1° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-41091007-276" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1060041/0557c52c6dd6.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">165.000 € <small>1.299 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, Japigia</h3>
-    <p class="dove">📍 Japigia</p>
-    <p class="dati">127 mq · 4 locali · piano 5° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://west.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-45031026-18" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://api.gabettigroup.com/images-web/immobili/2/1743/3339470/884005f0-f905-4b30-9a82-14653a900e99_w.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
   <div class="testo">
     <div class="prezzo">215.000 € <small>1.955 €/mq</small></div>
     <h3>Appartamento in VIA MARESCIALLO VITTORIO MAGGIORE B7, Bari</h3>
     <p class="dove">📍 Japigia (stimata) · VIA MARESCIALLO VITTORIO MAGGIORE B7</p>
     <p class="dati">110 mq · 4 locali · piano Terzo · ascensore</p>
+    
     <p class="trovata">Segnalata il 14/12</p>
     <div class="links"><a class="link" href="https://www.gabetti.it/vendita/bari/appartamento/3339470" target="_blank" rel="noopener">Gabetti</a></div>
   </div>
 </article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1074076/dea74c92c75e.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">220.000 € <small>1.864 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, Japigia</h3>
-    <p class="dove">📍 Japigia · Via Colonnello Lorenzo D&#x27;avanzo 3</p>
-    <p class="dati">118 mq · 4 locali · piano 5° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://oltre.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-36681064-189" target="_blank" rel="noopener">RE/MAX</a></div>
+<article class="casa" id="gabetti-3398017" data-id="gabetti-3398017" data-sezione="disp"
+  data-zona="japigia" data-prezzo="205000" data-eurmq="2278"
+  data-data="2026-12-14" data-titolo="Appartamento in VIALE JAPIGIA 46, Bari" data-prezzo-testo="205.000 €" data-lat="41.115938" data-lon="16.891374" data-esatta="1">
+  <div class="foto"><img src="https://api.gabettigroup.com/images-web/immobili/2/1743/3398017/9436100a-1f59-4b1a-bffc-dbe52309c8c7_w.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
   </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1075878/f46f40f93b24.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">220.000 € <small>1.913 €/mq</small></div>
-    <h3>Appartamento in vendita a Bari, Japigia</h3>
-    <p class="dove">📍 Japigia · Via Colonnello Lorenzo D&#x27;avanzo 1</p>
-    <p class="dati">115 mq · 4 locali · piano 1° piano · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-41091009-215" target="_blank" rel="noopener">RE/MAX</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bace3/estates/61246408/images/65614302/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">227.000 € <small>1.892 €/mq</small></div>
-    <h3>Quadrilocale in vendita</h3>
-    <p class="dove">📍 Japigia · Bari, Via Arturo Toscanini</p>
-    <p class="dati">120 mq · 4 locali · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61246408.html" target="_blank" rel="noopener">Tecnocasa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://www.vistocasa.com/immobili/fotoimmobile9646/1.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">223.000 € <small>2.186 €/mq</small></div>
-    <h3>Bari San Pasquale Alta - APPARTAMENTO 3 VANI in Vendita</h3>
-    <p class="dove">📍 Bari San Pasquale Alta</p>
-    <p class="dati">102 mq · 3 locali · piano 1 · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.vistocasa.com/it/immobile.aspx?ArticoliId=9646" target="_blank" rel="noopener">Vistocasa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://www.vistocasa.com/immobili/fotoimmobile10551/1.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">230.000 € <small>2.035 €/mq</small></div>
-    <h3>Bari San Pasquale Alta - APPARTAMENTO 3 VANI in Vendita</h3>
-    <p class="dove">📍 Bari San Pasquale Alta</p>
-    <p class="dati">113 mq · 3 locali · piano 2 · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.vistocasa.com/it/immobile.aspx?ArticoliId=10551" target="_blank" rel="noopener">Vistocasa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=29/9b0a99b0-a3b3-4e07-ad4b-bb2029f8734f-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">105.000 € <small>1.364 €/mq</small></div>
-    <h3>Appartamento in vendita  a Bari</h3>
-    <p class="dove">📍 VIA CASTROMEDIANO - Bari (BA)</p>
-    <p class="dati">77 mq · 3 locali · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/594030" target="_blank" rel="noopener">Professionecasa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=29/cf2ec7f9-1dc0-42e7-8057-34d4c8612275-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">150.000 € <small>1.765 €/mq</small></div>
-    <h3>Appartamento in vendita  a Bari</h3>
-    <p class="dove">📍 VIA CASTROMEDIANO - Bari (BA)</p>
-    <p class="dati">85 mq · 3 locali · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/3302536" target="_blank" rel="noopener">Professionecasa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=345/2cd679ff-1057-4617-b385-aac9969833a3-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
-  <div class="testo">
-    <div class="prezzo">190.000 € <small>1.727 €/mq</small></div>
-    <h3>Appartamento in vendita  a Bari</h3>
-    <p class="dove">📍 Via Archimede, 8 - Bari (BA)</p>
-    <p class="dati">110 mq · 4 locali · ascensore ?</p>
-    <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/3389020" target="_blank" rel="noopener">Professionecasa</a></div>
-  </div>
-</article>
-<article class="casa">
-  <div class="foto"><img src="https://api.gabettigroup.com/images-web/immobili/2/1743/3398017/9436100a-1f59-4b1a-bffc-dbe52309c8c7_w.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
   <div class="testo">
     <div class="prezzo">205.000 € <small>2.278 €/mq</small></div>
     <h3>Appartamento in VIALE JAPIGIA 46, Bari</h3>
     <p class="dove">📍 VIALE JAPIGIA 46</p>
     <p class="dati">90 mq · 3 locali · piano Terzo · ascensore</p>
+    
     <p class="trovata">Segnalata il 14/12</p>
     <div class="links"><a class="link" href="https://www.gabetti.it/vendita/bari/appartamento/3398017" target="_blank" rel="noopener">Gabetti</a></div>
   </div>
 </article>
-<article class="casa">
-  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=29/e615a576-57ff-4585-8582-f415fc5750e7-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
+<article class="casa" id="iconacasa-31986" data-id="iconacasa-31986" data-sezione="disp"
+  data-zona="san pasquale" data-prezzo="230000" data-eurmq="2421"
+  data-data="2026-12-14" data-titolo="Appartamento - AMPIO TRIVANI IN VENDITA LIBERO SUBITO IN VIA POSTIGLIONE!" data-prezzo-testo="230.000 €" data-lat="41.113575" data-lon="16.880096" data-esatta="1">
+  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-gaetano-postiglione-bari_we6pc802r59ss0fm.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">230.000 € <small>2.421 €/mq</small></div>
+    <h3>Appartamento - AMPIO TRIVANI IN VENDITA LIBERO SUBITO IN VIA POSTIGLIONE!</h3>
+    <p class="dove">📍 San Pasquale · Via Gaetano Postiglione</p>
+    <p class="dati">95 mq · 3 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.iconacasa.com/index.php/opportunita/property/31986-bari-san-pasquale-vendita-appartamento-via-gaetano-postiglione" target="_blank" rel="noopener">Icona Casa</a></div>
+  </div>
+</article>
+<article class="casa" id="iconacasa-35715" data-id="iconacasa-35715" data-sezione="disp"
+  data-zona="san pasquale" data-prezzo="220000" data-eurmq="1760"
+  data-data="2026-12-14" data-titolo="Appartamento - AMPIO QUADRIVANI CON TERRAZZINO!" data-prezzo-testo="220.000 €" data-lat="41.115645" data-lon="16.874474" data-esatta="1">
+  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-re-david-giuseppe-bari_0ceqgknoc4z6e875.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">220.000 € <small>1.760 €/mq</small></div>
+    <h3>Appartamento - AMPIO QUADRIVANI CON TERRAZZINO!</h3>
+    <p class="dove">📍 San Pasquale</p>
+    <p class="dati">125 mq · 4 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.iconacasa.com/index.php/opportunita/property/35715-bari-san-pasquale-vendita-appartamento" target="_blank" rel="noopener">Icona Casa</a></div>
+  </div>
+</article>
+<article class="casa" id="iconacasa-46567" data-id="iconacasa-46567" data-sezione="disp"
+  data-zona="poggiofranco" data-prezzo="225000" data-eurmq="2500"
+  data-data="2026-12-14" data-titolo="Appartamento - Ampio e luminoso 3 vani, doppia esposizione, con ascensore." data-prezzo-testo="225.000 €" data-lat="41.102574" data-lon="16.864625" data-esatta="1">
+  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/viale-concilio-vaticano-ii-bari_azx4pagdwk5yadl1.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">225.000 € <small>2.500 €/mq</small></div>
+    <h3>Appartamento - Ampio e luminoso 3 vani, doppia esposizione, con ascensore.</h3>
+    <p class="dove">📍 Poggiofranco</p>
+    <p class="dati">90 mq · 3 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.iconacasa.com/index.php/opportunita/property/46567-bari-poggiofranco-vendita-appartamento" target="_blank" rel="noopener">Icona Casa</a></div>
+  </div>
+</article>
+<article class="casa" id="iconacasa-46660" data-id="iconacasa-46660" data-sezione="disp"
+  data-zona="poggiofranco" data-prezzo="198000" data-eurmq="2084"
+  data-data="2026-12-14" data-titolo="Appartamento - Ampio 3 vani, doppia esposizione, con ascensore e cantinola." data-prezzo-testo="198.000 €" data-lat="41.106409" data-lon="16.867483" data-esatta="1">
+  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-giovanni-modugno-bari_lvifb4oh74y2wj44.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">198.000 € <small>2.084 €/mq</small></div>
+    <h3>Appartamento - Ampio 3 vani, doppia esposizione, con ascensore e cantinola.</h3>
+    <p class="dove">📍 Poggiofranco</p>
+    <p class="dati">95 mq · 3 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.iconacasa.com/index.php/opportunita/property/46660-bari-poggiofranco-vendita-appartamento" target="_blank" rel="noopener">Icona Casa</a></div>
+  </div>
+</article>
+<article class="casa" id="professionecasa-3236278" data-id="professionecasa-3236278" data-sezione="disp"
+  data-zona="altro" data-prezzo="205000" data-eurmq="1952"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita  a Bari" data-prezzo-testo="205.000 €">
+  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=29/e615a576-57ff-4585-8582-f415fc5750e7-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
   <div class="testo">
     <div class="prezzo">205.000 € <small>1.952 €/mq</small></div>
     <h3>Appartamento in vendita  a Bari</h3>
     <p class="dove">📍 VIA UNITA&#x27; D&#x27;ITALIA, 48E - Bari (BA)</p>
-    <p class="dati">105 mq · 4 locali · ascensore ?</p>
+    <p class="dati">105 mq · 4 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
     <p class="trovata">Segnalata il 14/12</p>
     <div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/3236278" target="_blank" rel="noopener">Professionecasa</a></div>
   </div>
 </article>
-<article class="casa">
-  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=29/a2f9f50d-3d02-465d-b415-1c9bebcbba34-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
+<article class="casa" id="professionecasa-3276187" data-id="professionecasa-3276187" data-sezione="disp"
+  data-zona="altro" data-prezzo="215000" data-eurmq="1955"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita  a Bari" data-prezzo-testo="215.000 €" data-lat="41.093846" data-lon="16.890604" data-esatta="1">
+  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=29/a2f9f50d-3d02-465d-b415-1c9bebcbba34-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
   <div class="testo">
     <div class="prezzo">215.000 € <small>1.955 €/mq</small></div>
     <h3>Appartamento in vendita  a Bari</h3>
     <p class="dove">📍 VIA GIUSSO - Bari (BA)</p>
-    <p class="dati">110 mq · 3 locali · ascensore ?</p>
+    <p class="dati">110 mq · 3 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
     <p class="trovata">Segnalata il 14/12</p>
     <div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/3276187" target="_blank" rel="noopener">Professionecasa</a></div>
   </div>
 </article>
-<article class="casa">
-  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=260/831e1cd8-fc78-41fe-aae0-303b87dea77a-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
+<article class="casa" id="professionecasa-3302536" data-id="professionecasa-3302536" data-sezione="disp"
+  data-zona="altro" data-prezzo="150000" data-eurmq="1765"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita  a Bari" data-prezzo-testo="150.000 €" data-lat="41.114660" data-lon="16.877718" data-esatta="1">
+  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=29/cf2ec7f9-1dc0-42e7-8057-34d4c8612275-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
   <div class="testo">
-    <div class="prezzo">218.000 € <small>1.982 €/mq</small></div>
+    <div class="prezzo">150.000 € <small>1.765 €/mq</small></div>
     <h3>Appartamento in vendita  a Bari</h3>
-    <p class="dove">📍 via pasubio, 39 - Bari (BA)</p>
-    <p class="dati">110 mq · 3 locali · ascensore ?</p>
+    <p class="dove">📍 VIA CASTROMEDIANO - Bari (BA)</p>
+    <p class="dati">85 mq · 3 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
     <p class="trovata">Segnalata il 14/12</p>
-    <div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/3344605" target="_blank" rel="noopener">Professionecasa</a></div>
+    <div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/3302536" target="_blank" rel="noopener">Professionecasa</a></div>
   </div>
 </article>
-<article class="casa">
-  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=260/d8a50104-b3b5-414c-9812-38f1de6dc7ea-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div></div>
+<article class="casa" id="professionecasa-3336929" data-id="professionecasa-3336929" data-sezione="disp"
+  data-zona="altro" data-prezzo="228000" data-eurmq="2171"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita  a Bari" data-prezzo-testo="228.000 €" data-lat="41.114872" data-lon="16.864112" data-esatta="1">
+  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=260/d8a50104-b3b5-414c-9812-38f1de6dc7ea-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
   <div class="testo">
     <div class="prezzo">228.000 € <small>2.171 €/mq</small></div>
     <h3>Appartamento in vendita  a Bari</h3>
     <p class="dove">📍 Viale Antonio Salandra, 5 - Bari (BA)</p>
-    <p class="dati">105 mq · 4 locali · ascensore ?</p>
+    <p class="dati">105 mq · 4 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
     <p class="trovata">Segnalata il 14/12</p>
     <div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/3336929" target="_blank" rel="noopener">Professionecasa</a></div>
   </div>
-</article></div>
-  <h2>🔴 Non più disponibili <span>(3, ultimi 30 giorni)</span></h2>
-  <div class="griglia">
-<article class="casa venduta">
-  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-giuseppe-zanardelli-bari_76em1rgrwmf56sdm.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"><span class="tag via">Venduta · 15/12</span></div></div>
+</article>
+<article class="casa" id="professionecasa-3344605" data-id="professionecasa-3344605" data-sezione="disp"
+  data-zona="altro" data-prezzo="218000" data-eurmq="1982"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita  a Bari" data-prezzo-testo="218.000 €" data-lat="41.110110" data-lon="16.869989" data-esatta="1">
+  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=260/831e1cd8-fc78-41fe-aae0-303b87dea77a-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">218.000 € <small>1.982 €/mq</small></div>
+    <h3>Appartamento in vendita  a Bari</h3>
+    <p class="dove">📍 via pasubio, 39 - Bari (BA)</p>
+    <p class="dati">110 mq · 3 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/3344605" target="_blank" rel="noopener">Professionecasa</a></div>
+  </div>
+</article>
+<article class="casa" id="professionecasa-3389020" data-id="professionecasa-3389020" data-sezione="disp"
+  data-zona="altro" data-prezzo="190000" data-eurmq="1727"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita  a Bari" data-prezzo-testo="190.000 €">
+  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=345/2cd679ff-1057-4617-b385-aac9969833a3-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">190.000 € <small>1.727 €/mq</small></div>
+    <h3>Appartamento in vendita  a Bari</h3>
+    <p class="dove">📍 Via Archimede, 8 - Bari (BA)</p>
+    <p class="dati">110 mq · 4 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/3389020" target="_blank" rel="noopener">Professionecasa</a></div>
+  </div>
+</article>
+<article class="casa" id="professionecasa-594030" data-id="professionecasa-594030" data-sezione="disp"
+  data-zona="altro" data-prezzo="105000" data-eurmq="1364"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita  a Bari" data-prezzo-testo="105.000 €" data-lat="41.114660" data-lon="16.877718" data-esatta="1">
+  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=29/9b0a99b0-a3b3-4e07-ad4b-bb2029f8734f-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">105.000 € <small>1.364 €/mq</small></div>
+    <h3>Appartamento in vendita  a Bari</h3>
+    <p class="dove">📍 VIA CASTROMEDIANO - Bari (BA)</p>
+    <p class="dati">77 mq · 3 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/594030" target="_blank" rel="noopener">Professionecasa</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-20031106-201" data-id="remax-20031106-201" data-sezione="disp"
+  data-zona="san pasquale" data-prezzo="165000" data-eurmq="1299"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, S. Pasquale" data-prezzo-testo="165.000 €" data-lat="41.104247" data-lon="16.880424" data-esatta="1">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1097834/29cfb74d16a7.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">165.000 € <small>1.299 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, S. Pasquale</h3>
+    <p class="dove">📍 S. Pasquale · Via Giustino Fortunato 2</p>
+    <p class="dati">127 mq · 4 locali · 2° piano</p>
+    <span class="segnale buono">💰 Prezzo buono: €/mq 31% sotto la media di San Pasquale</span><span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://acquachiara.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-20031106-201" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-20031118-2135" data-id="remax-20031118-2135" data-sezione="disp"
+  data-zona="poggiofranco" data-prezzo="170000" data-eurmq="1683"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, Poggiofranco" data-prezzo-testo="170.000 €" data-lat="41.103928" data-lon="16.864193" data-esatta="1">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1047332/70fe84f07141.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">170.000 € <small>1.683 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, Poggiofranco</h3>
+    <p class="dove">📍 Poggiofranco · Via Giovanni Modugno 25</p>
+    <p class="dati">101 mq · 3 locali · 2° piano</p>
+    <span class="segnale buono">💰 Prezzo buono: €/mq 13% sotto la media di Poggiofranco</span><span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://acquachiara.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-20031118-2135" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-21260132-222" data-id="remax-21260132-222" data-sezione="disp"
+  data-zona="poggiofranco" data-prezzo="195000" data-eurmq="1806"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, Poggiofranco" data-prezzo-testo="195.000 €" data-lat="41.102743" data-lon="16.858299" data-esatta="1">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1090501/55218deca3ea.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">195.000 € <small>1.806 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, Poggiofranco</h3>
+    <p class="dove">📍 Poggiofranco · Via Mauro Amoruso 62/7</p>
+    <p class="dati">108 mq · 3 locali · 4° piano</p>
+    <span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-21260132-222" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-21260132-223" data-id="remax-21260132-223" data-sezione="disp"
+  data-zona="poggiofranco" data-prezzo="216000" data-eurmq="1800"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, Poggiofranco" data-prezzo-testo="216.000 €" data-lat="41.102743" data-lon="16.858299" data-esatta="1">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1090502/94c6cc2b62bb.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">216.000 € <small>1.800 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, Poggiofranco</h3>
+    <p class="dove">📍 Poggiofranco · Via Mauro Amoruso 62/7</p>
+    <p class="dati">120 mq · 3 locali · 2° piano</p>
+    <span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-21260132-223" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-21260132-228" data-id="remax-21260132-228" data-sezione="disp"
+  data-zona="poggiofranco" data-prezzo="152000" data-eurmq="1810"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, Poggiofranco" data-prezzo-testo="152.000 €" data-lat="41.102743" data-lon="16.858299" data-esatta="1">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1092057/849565ecd995.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">152.000 € <small>1.810 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, Poggiofranco</h3>
+    <p class="dove">📍 Poggiofranco · Via Mauro Amoruso 62/7</p>
+    <p class="dati">84 mq · 3 locali · 4° piano</p>
+    <span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-21260132-228" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-21260132-230" data-id="remax-21260132-230" data-sezione="disp"
+  data-zona="poggiofranco" data-prezzo="216000" data-eurmq="1800"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, Poggiofranco" data-prezzo-testo="216.000 €" data-lat="41.102743" data-lon="16.858299" data-esatta="1">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1096387/3182bdeb0421.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">216.000 € <small>1.800 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, Poggiofranco</h3>
+    <p class="dove">📍 Poggiofranco · Via Mauro Amoruso 62/7</p>
+    <p class="dati">120 mq · 3 locali · 5° piano</p>
+    <span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-21260132-230" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-21260224-391" data-id="remax-21260224-391" data-sezione="disp"
+  data-zona="san pasquale" data-prezzo="138000" data-eurmq="1394"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, S. Pasquale" data-prezzo-testo="138.000 €" data-lat="41.098670" data-lon="16.884502" data-esatta="1">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1059826/842dedfb6548.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">138.000 € <small>1.394 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, S. Pasquale</h3>
+    <p class="dove">📍 S. Pasquale · Via Raffaele Bovio 9</p>
+    <p class="dati">99 mq · 3 locali · 1° piano</p>
+    <span class="segnale buono">💰 Prezzo buono: €/mq 26% sotto la media di San Pasquale</span><span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-21260224-391" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-36681064-189" data-id="remax-36681064-189" data-sezione="disp"
+  data-zona="japigia" data-prezzo="220000" data-eurmq="1864"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, Japigia" data-prezzo-testo="220.000 €" data-lat="41.104453" data-lon="16.907540" data-esatta="1">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1074076/dea74c92c75e.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">220.000 € <small>1.864 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, Japigia</h3>
+    <p class="dove">📍 Japigia · Via Colonnello Lorenzo D&#x27;avanzo 3</p>
+    <p class="dati">118 mq · 4 locali · 5° piano</p>
+    <span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://oltre.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-36681064-189" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-41091007-276" data-id="remax-41091007-276" data-sezione="disp"
+  data-zona="japigia" data-prezzo="155000" data-eurmq="1722"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, Japigia" data-prezzo-testo="155.000 €" data-lat="41.114843" data-lon="16.893782" data-esatta="1">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1096093/c1bf1eb16aa1.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">155.000 € <small>1.722 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, Japigia</h3>
+    <p class="dove">📍 Japigia · Viale Japigia 81/A</p>
+    <p class="dati">90 mq · 3 locali · 1° piano</p>
+    <span class="segnale buono">💰 Prezzo buono: €/mq 13% sotto la media di Japigia</span><span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-41091007-276" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-41091009-215" data-id="remax-41091009-215" data-sezione="disp"
+  data-zona="japigia" data-prezzo="220000" data-eurmq="1913"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, Japigia" data-prezzo-testo="220.000 €" data-lat="41.104453" data-lon="16.907540" data-esatta="1">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1075878/f46f40f93b24.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">220.000 € <small>1.913 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, Japigia</h3>
+    <p class="dove">📍 Japigia · Via Colonnello Lorenzo D&#x27;avanzo 1</p>
+    <p class="dati">115 mq · 4 locali · 1° piano</p>
+    <span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://stella-polare.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-41091009-215" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-45031026-18" data-id="remax-45031026-18" data-sezione="disp"
+  data-zona="japigia" data-prezzo="165000" data-eurmq="1299"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, Japigia" data-prezzo-testo="165.000 €" data-lat="41.112291" data-lon="16.901331" data-esatta="0">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1060041/0557c52c6dd6.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">165.000 € <small>1.299 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, Japigia</h3>
+    <p class="dove">📍 Japigia</p>
+    <p class="dati">127 mq · 4 locali · 5° piano</p>
+    <span class="segnale buono">💰 Prezzo buono: €/mq 34% sotto la media di Japigia</span><span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://west.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-45031026-18" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-45031035-2" data-id="remax-45031035-2" data-sezione="disp"
+  data-zona="san pasquale" data-prezzo="145000" data-eurmq="1706"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, S. Pasquale" data-prezzo-testo="145.000 €" data-lat="41.115301" data-lon="16.876638" data-esatta="1">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1077178/10b6a43c2309.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">145.000 € <small>1.706 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, S. Pasquale</h3>
+    <p class="dove">📍 S. Pasquale · Via Nizza 66</p>
+    <p class="dati">85 mq · 3 locali · 1° piano</p>
+    <span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://west.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-45031035-2" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-45031037-3" data-id="remax-45031037-3" data-sezione="disp"
+  data-zona="picone" data-prezzo="147000" data-eurmq="1470"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, Picone" data-prezzo-testo="147.000 €" data-lat="41.107937" data-lon="16.862592" data-esatta="1">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1097865/02e2fc2169cd.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">147.000 € <small>1.470 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, Picone</h3>
+    <p class="dove">📍 Picone · Via Antonio De Ferraris 20</p>
+    <p class="dati">100 mq · 3 locali · 2° piano</p>
+    <span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://west.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-45031037-3" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="remax-53011001-11" data-id="remax-53011001-11" data-sezione="disp"
+  data-zona="picone" data-prezzo="220000" data-eurmq="2292"
+  data-data="2026-12-14" data-titolo="Appartamento in vendita a Bari, Picone" data-prezzo-testo="220.000 €" data-lat="41.108817" data-lon="16.863089" data-esatta="0">
+  <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1078585/c79ee6ff7148.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">220.000 € <small>2.292 €/mq</small></div>
+    <h3>Appartamento in vendita a Bari, Picone</h3>
+    <p class="dove">📍 Picone</p>
+    <p class="dati">96 mq · 3 locali · 3° piano</p>
+    <span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://property.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-53011001-11" target="_blank" rel="noopener">RE/MAX</a></div>
+  </div>
+</article>
+<article class="casa" id="tecnocasa-61231140" data-id="tecnocasa-61231140" data-sezione="disp"
+  data-zona="poggiofranco" data-prezzo="230000" data-eurmq="2018"
+  data-data="2026-12-14" data-titolo="Quadrilocale in vendita" data-prezzo-testo="230.000 €" data-lat="41.095705" data-lon="16.860709" data-esatta="1">
+  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacc6/estates/61231140/images/65253529/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">230.000 € <small>2.018 €/mq</small></div>
+    <h3>Quadrilocale in vendita</h3>
+    <p class="dove">📍 Poggiofranco · Bari, Via Papa Giovanni Paolo I</p>
+    <p class="dati">114 mq · 4 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61231140.html" target="_blank" rel="noopener">Tecnocasa</a></div>
+  </div>
+</article>
+<article class="casa" id="tecnocasa-61236043" data-id="tecnocasa-61236043" data-sezione="disp"
+  data-zona="san pasquale" data-prezzo="180000" data-eurmq="1935"
+  data-data="2026-12-14" data-titolo="Trilocale in vendita" data-prezzo-testo="180.000 €" data-lat="41.114085" data-lon="16.877638" data-esatta="1">
+  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv4/estates/61236043/images/65292686/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">180.000 € <small>1.935 €/mq</small></div>
+    <h3>Trilocale in vendita</h3>
+    <p class="dove">📍 San Pasquale · Bari, Via Maria Cristina di Savoia</p>
+    <p class="dati">93 mq · 3 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61236043.html" target="_blank" rel="noopener">Tecnocasa</a></div>
+  </div>
+</article>
+<article class="casa" id="tecnocasa-61246408" data-id="tecnocasa-61246408" data-sezione="disp"
+  data-zona="japigia" data-prezzo="227000" data-eurmq="1892"
+  data-data="2026-12-14" data-titolo="Quadrilocale in vendita" data-prezzo-testo="227.000 €" data-lat="41.105429" data-lon="16.913247" data-esatta="1">
+  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bace3/estates/61246408/images/65614302/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">227.000 € <small>1.892 €/mq</small></div>
+    <h3>Quadrilocale in vendita</h3>
+    <p class="dove">📍 Japigia · Bari, Via Arturo Toscanini</p>
+    <p class="dati">120 mq · 4 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61246408.html" target="_blank" rel="noopener">Tecnocasa</a></div>
+  </div>
+</article>
+<article class="casa" id="tecnocasa-61271298" data-id="tecnocasa-61271298" data-sezione="disp"
+  data-zona="san pasquale" data-prezzo="195000" data-eurmq="1950"
+  data-data="2026-12-14" data-titolo="Trilocale in vendita" data-prezzo-testo="195.000 €" data-lat="41.115657" data-lon="16.878318" data-esatta="1">
+  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv4/estates/61271298/images/66350135/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">195.000 € <small>1.950 €/mq</small></div>
+    <h3>Trilocale in vendita</h3>
+    <p class="dove">📍 San Pasquale · Bari, Via Francesco Lattanzio</p>
+    <p class="dati">100 mq · 3 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61271298.html" target="_blank" rel="noopener">Tecnocasa</a></div>
+  </div>
+</article>
+<article class="casa" id="tecnocasa-61284203" data-id="tecnocasa-61284203" data-sezione="disp"
+  data-zona="san pasquale" data-prezzo="210000" data-eurmq="2211"
+  data-data="2026-12-14" data-titolo="Trilocale in vendita" data-prezzo-testo="210.000 €" data-lat="41.108665" data-lon="16.879972" data-esatta="0">
+  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv4/estates/61284203/images/66728908/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">210.000 € <small>2.211 €/mq</small></div>
+    <h3>Trilocale in vendita</h3>
+    <p class="dove">📍 San Pasquale · Bari, Via Michele de Napoli</p>
+    <p class="dati">95 mq · 3 locali</p>
+    <span class="segnale verifica">⚠️ Da verificare: piano e ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61284203.html" target="_blank" rel="noopener">Tecnocasa</a></div>
+  </div>
+</article>
+<article class="casa" id="vistocasa-10551" data-id="vistocasa-10551" data-sezione="disp"
+  data-zona="san pasquale" data-prezzo="230000" data-eurmq="2035"
+  data-data="2026-12-14" data-titolo="Bari San Pasquale Alta - APPARTAMENTO 3 VANI in Vendita" data-prezzo-testo="230.000 €" data-lat="41.106987" data-lon="16.880482" data-esatta="0">
+  <div class="foto"><img src="https://www.vistocasa.com/immobili/fotoimmobile10551/1.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">230.000 € <small>2.035 €/mq</small></div>
+    <h3>Bari San Pasquale Alta - APPARTAMENTO 3 VANI in Vendita</h3>
+    <p class="dove">📍 Bari San Pasquale Alta</p>
+    <p class="dati">113 mq · 3 locali · piano 2</p>
+    <span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.vistocasa.com/it/immobile.aspx?ArticoliId=10551" target="_blank" rel="noopener">Vistocasa</a></div>
+  </div>
+</article>
+<article class="casa" id="vistocasa-9646" data-id="vistocasa-9646" data-sezione="disp"
+  data-zona="san pasquale" data-prezzo="223000" data-eurmq="2186"
+  data-data="2026-12-14" data-titolo="Bari San Pasquale Alta - APPARTAMENTO 3 VANI in Vendita" data-prezzo-testo="223.000 €" data-lat="41.112389" data-lon="16.882130" data-esatta="0">
+  <div class="foto"><img src="https://www.vistocasa.com/immobili/fotoimmobile9646/1.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
+  <div class="testo">
+    <div class="prezzo">223.000 € <small>2.186 €/mq</small></div>
+    <h3>Bari San Pasquale Alta - APPARTAMENTO 3 VANI in Vendita</h3>
+    <p class="dove">📍 Bari San Pasquale Alta</p>
+    <p class="dati">102 mq · 3 locali · piano 1</p>
+    <span class="segnale verifica">⚠️ Da verificare: ascensore</span>
+    <p class="trovata">Segnalata il 14/12</p>
+    <div class="links"><a class="link" href="https://www.vistocasa.com/it/immobile.aspx?ArticoliId=9646" target="_blank" rel="noopener">Vistocasa</a></div>
+  </div>
+</article><p class="vuoto">Nessuna casa.</p></div>
+  <h2>🔴 Non più disponibili <span>(<span id="n-via">3</span>, ultimi 30 giorni)</span></h2>
+  <div class="griglia" id="via">
+<article class="casa venduta" id="iconacasa-38049" data-id="iconacasa-38049" data-sezione="via"
+  data-zona="san pasquale" data-prezzo="210000" data-eurmq="2414"
+  data-data="2026-12-14" data-titolo="Appartamento - TRIVANI LIBERO SUBITO CON CANTINA E POSTO AUTO" data-prezzo-testo="210.000 €" data-lat="41.105940" data-lon="16.881863" data-esatta="0">
+  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-giuseppe-zanardelli-bari_76em1rgrwmf56sdm.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"><span class="tag via">Venduta · 15/12</span></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
   <div class="testo">
     <div class="prezzo">210.000 € <small>2.414 €/mq</small></div>
     <h3>Appartamento - TRIVANI LIBERO SUBITO CON CANTINA E POSTO AUTO</h3>
     <p class="dove">📍 San Pasquale</p>
-    <p class="dati">87 mq · 3 locali · ascensore ?</p>
+    <p class="dati">87 mq · 3 locali</p>
+    
     <p class="trovata">Segnalata il 14/12</p>
     <div class="links"><a class="link" href="https://www.iconacasa.com/index.php/opportunita/property/38049-bari-san-pasquale-vendita-appartamento" target="_blank" rel="noopener">Icona Casa</a></div>
   </div>
 </article>
-<article class="casa venduta">
-  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv5/estates/61305263/images/67358014/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"><span class="tag via">In trattativa · 15/12</span></div></div>
+<article class="casa venduta" id="tecnocasa-61305263" data-id="tecnocasa-61305263" data-sezione="via"
+  data-zona="altro" data-prezzo="198000" data-eurmq="1980"
+  data-data="2026-12-14" data-titolo="Trilocale in vendita" data-prezzo-testo="198.000 €">
+  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv5/estates/61305263/images/67358014/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="tags"><span class="tag via">In trattativa · 15/12</span></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
   <div class="testo">
     <div class="prezzo">198.000 € <small>1.980 €/mq</small></div>
     <h3>Trilocale in vendita</h3>
     <p class="dove">📍 Parco Due Giugno · Bari, Via Andrea Gabrieli</p>
-    <p class="dati">100 mq · 3 locali · ascensore ?</p>
+    <p class="dati">100 mq · 3 locali</p>
+    
     <p class="trovata">Segnalata il 14/12</p>
     <div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61305263.html" target="_blank" rel="noopener">Tecnocasa</a></div>
   </div>
 </article>
-<article class="casa venduta">
-  <div class="foto"><div class="tags"><span class="tag via">Tolta dal sito · 15/12</span></div></div>
+<article class="casa venduta" id="vistocasa-10548" data-id="vistocasa-10548" data-sezione="via"
+  data-zona="altro" data-prezzo="0" data-eurmq="0"
+  data-data="2026-12-14" data-titolo="Annuncio Vistocasa n. 10548" data-prezzo-testo="">
+  <div class="foto"><div class="tags"><span class="tag via">Tolta dal sito · 15/12</span></div>
+    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  </div>
   <div class="testo">
     <div class="prezzo"> <small></small></div>
     <h3>Annuncio Vistocasa n. 10548</h3>
     <p class="dove">📍 ?</p>
-    <p class="dati">ascensore ?</p>
+    <p class="dati"></p>
+    
     <p class="trovata">Segnalata il 14/12</p>
     <div class="links"></div>
   </div>
-</article></div>
+</article><p class="vuoto">Nessuna.</p></div>
+  <section id="sez-scartate" class="nascosta">
+    <h2>✕ Scartate <span>(<span id="n-scartate">0</span>)</span> <button class="mostra">mostra</button></h2>
+    <div class="griglia nascosta" id="scartate"></div>
+  </section>
+  <p class="sotto" style="margin-top:24px">⭐ preferite e ✕ scartate restano salvate solo su questo dispositivo.</p>
 </main>
+<script>
+const LS = { get: k => { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (_) { return new Set(); } },
+             set: (k, s) => localStorage.setItem(k, JSON.stringify([...s])) };
+let preferite = LS.get('preferite'), scartate = LS.get('scartate');
+let zona = 'tutte', ordine = 'recenti';
+const carte = [...document.querySelectorAll('.casa')];
+const griglie = { news: document.getElementById('news'), disp: document.getElementById('disp'), via: document.getElementById('via'),
+                  pref: document.getElementById('pref'), scartate: document.getElementById('scartate') };
+
+function confronta(a, b) {
+  const n = (x, k) => Number(x.dataset[k]) || Infinity;
+  if (ordine === 'prezzo-su') return n(a, 'prezzo') - n(b, 'prezzo');
+  if (ordine === 'prezzo-giu') return (Number(b.dataset.prezzo) || 0) - (Number(a.dataset.prezzo) || 0);
+  if (ordine === 'eurmq') return n(a, 'eurmq') - n(b, 'eurmq');
+  return b.dataset.data.localeCompare(a.dataset.data);
+}
+
+function disponi() {
+  for (const c of carte) {
+    const id = c.dataset.id;
+    const dove = scartate.has(id) ? 'scartate' : preferite.has(id) ? 'pref' : c.dataset.sezione;
+    c.classList.toggle('preferita', preferite.has(id));
+    c.querySelector('.pref').textContent = preferite.has(id) ? '★' : '☆';
+    c.querySelector('.scarta').textContent = scartate.has(id) ? '↺' : '✕';
+    c.querySelector('.scarta').title = scartate.has(id) ? 'Rimetti tra le case' : 'Non mi interessa';
+    c.classList.toggle('nascosta', zona !== 'tutte' && c.dataset.zona !== zona);
+    griglie[dove].appendChild(c);
+  }
+  for (const [nome, g] of Object.entries(griglie)) {
+    [...g.querySelectorAll('.casa')].sort(confronta).forEach(c => g.appendChild(c));
+    const visibili = g.querySelectorAll('.casa:not(.nascosta)').length;
+    const conta = document.getElementById('n-' + nome);
+    if (conta) conta.textContent = visibili;
+    const vuoto = g.querySelector('.vuoto');
+    if (vuoto) vuoto.classList.toggle('nascosta', visibili > 0);
+  }
+  document.getElementById('sez-pref').classList.toggle('nascosta', !griglie.pref.querySelector('.casa'));
+  document.getElementById('sez-scartate').classList.toggle('nascosta', !griglie.scartate.querySelector('.casa'));
+  aggiornaMappa();
+}
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const c = b.closest('.casa');
+  if (c && b.classList.contains('pref')) {
+    preferite.has(c.dataset.id) ? preferite.delete(c.dataset.id) : (preferite.add(c.dataset.id), scartate.delete(c.dataset.id));
+  } else if (c && b.classList.contains('scarta')) {
+    scartate.has(c.dataset.id) ? scartate.delete(c.dataset.id) : (scartate.add(c.dataset.id), preferite.delete(c.dataset.id));
+  } else if (b.classList.contains('chip')) {
+    zona = b.dataset.zona;
+    document.querySelectorAll('.chip').forEach(x => x.classList.toggle('attivo', x === b));
+  } else if (b.classList.contains('mostra')) {
+    griglie.scartate.classList.toggle('nascosta');
+    b.textContent = griglie.scartate.classList.contains('nascosta') ? 'mostra' : 'nascondi';
+    return;
+  } else return;
+  LS.set('preferite', preferite); LS.set('scartate', scartate);
+  disponi();
+});
+document.getElementById('ordine').addEventListener('change', ev => { ordine = ev.target.value; disponi(); });
+
+// Mappa (Leaflet + OpenStreetMap)
+let mappa = null, livello = null;
+function aggiornaMappa() {
+  if (!mappa) return;
+  livello.clearLayers();
+  const punti = [];
+  for (const c of carte) {
+    if (!c.dataset.lat || c.classList.contains('nascosta') || scartate.has(c.dataset.id)) continue;
+    const ll = [Number(c.dataset.lat), Number(c.dataset.lon)];
+    const via = c.dataset.sezione === 'via', esatta = c.dataset.esatta === '1';
+    const colore = preferite.has(c.dataset.id) ? '#e0a100' : via ? '#b3261e' : '#1f7a4d';
+    const m = L.circleMarker(ll, { radius: esatta ? 8 : 11, color: colore, weight: 2, fillColor: colore,
+                                   fillOpacity: esatta ? 0.75 : 0.15, dashArray: esatta ? null : '4 4' });
+    const div = document.createElement('div');
+    const t = document.createElement('b'); t.textContent = c.dataset.prezzoTesto; div.appendChild(t);
+    div.appendChild(document.createElement('br'));
+    div.appendChild(document.createTextNode(c.dataset.titolo + (esatta ? '' : ' (posizione approssimativa)')));
+    div.appendChild(document.createElement('br'));
+    const a = document.createElement('a'); a.href = '#' + c.id; a.textContent = 'Vedi la scheda';
+    a.onclick = () => { c.classList.add('evidenzia'); setTimeout(() => c.classList.remove('evidenzia'), 2500); };
+    div.appendChild(a);
+    m.bindPopup(div); livello.addLayer(m); punti.push(ll);
+  }
+  if (punti.length) mappa.fitBounds(punti, { padding: [30, 30], maxZoom: 15 });
+}
+document.querySelector('details.mappa').addEventListener('toggle', ev => {
+  if (!ev.target.open || mappa || typeof L === 'undefined') return;
+  mappa = L.map('mappa');
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+              { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(mappa);
+  livello = L.layerGroup().addTo(mappa);
+  aggiornaMappa();
+});
+disponi();
+</script>
 </body>
 </html>
