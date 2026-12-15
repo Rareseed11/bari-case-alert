@@ -59,7 +59,7 @@ details.mappa summary .ico { color:var(--accento); font-size:1.15rem; }
          background:color-mix(in srgb, var(--sfondo) 78%, transparent); backdrop-filter:saturate(1.6) blur(14px);
          -webkit-backdrop-filter:saturate(1.6) blur(14px); border-bottom:1px solid var(--linea); }
 .viste { flex:1 0 100%; display:flex; padding:3px; border-radius:999px; background:var(--morbido); border:1px solid var(--linea); }
-.viste button { flex:1; font:inherit; font-size:.82rem; font-weight:600; padding:7px 6px; border:0; border-radius:999px;
+.viste button { flex:1; white-space:nowrap; font:inherit; font-size:.82rem; font-weight:600; padding:7px 6px; border:0; border-radius:999px;
                 background:transparent; color:var(--tenue); cursor:pointer; transition:background .15s, color .15s; }
 .viste button.attivo { background:var(--carta); color:var(--testo); box-shadow:0 1px 3px rgba(15,23,42,.12); }
 select { flex:1; min-width:0; font:inherit; font-size:.82rem; font-weight:500; padding:7px 30px 7px 12px; border-radius:999px; border:1px solid var(--linea);
@@ -79,6 +79,17 @@ h2 .conta { font-size:.75rem; font-weight:600; color:var(--tenue); background:va
 .tags { position:absolute; top:12px; left:12px; display:flex; gap:6px; }
 .tag { font-size:.72rem; font-weight:600; padding:4px 10px; border-radius:999px; color:#fff; backdrop-filter:blur(8px); }
 .tag.nuova { background:var(--accento); color:#fff; }
+.tag.visita { background:rgba(37,99,235,.92); }
+.tag.visita.chiamare { background:rgba(180,83,9,.92); }
+.tag.visita.visitata { background:rgba(71,85,105,.92); }
+.visita-riga { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; }
+.visita-riga label { display:flex; align-items:center; gap:8px; font-size:.88rem; font-weight:500; }
+.visita-riga select, .visita-riga input { flex:none; width:auto; font:inherit; font-size:16px; padding:6px 10px; border-radius:10px;
+  border:1px solid var(--linea); background:var(--carta); color:var(--testo); }
+.visita-riga .nota-errore { flex-basis:100%; margin:0; }
+.nota.aperta .visita-riga, .nota.correggi .visita-riga { display:none; }
+.viste button[data-vista=visite] { display:none; }
+body.connesso .viste button[data-vista=visite] { display:block; }
 .tag.via { background:rgba(220,38,38,.9); }
 .azioni { position:absolute; top:10px; right:10px; display:flex; gap:8px; }
 .azioni button { width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.25); display:grid; place-items:center;
@@ -149,7 +160,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
 <body>
 <header>
   <div class="testata">
-    <div><h1>Case a <span>Bari</span></h1><p class="sotto">Aggiornata il 15/12/2026 alle 17:02</p></div>
+    <div><h1>Case a <span>Bari</span></h1><p class="sotto">Aggiornata il 15/12/2026 alle 17:11</p></div>
     <p class="lista"><button id="lista-btn">Accedi con Google</button><span id="lista-stato"></span></p>
   </div>
   <details class="mappa"><summary><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mappa delle case</summary><div id="mappa"></div>
@@ -160,7 +171,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
 <main>
   <div class="barra">
     <div class="viste" role="tablist">
-      <button data-vista="tutte" class="attivo">Tutte le case</button><button data-vista="nuove">Nuove</button><button data-vista="trattativa">In trattativa</button>
+      <button data-vista="tutte" class="attivo">Tutte</button><button data-vista="nuove">Nuove</button><button data-vista="trattativa">In trattativa</button><button data-vista="visite">Visite</button>
     </div>
     <select id="zona" aria-label="Quartiere"><option value="tutte">Tutti i quartieri</option><option value="poggiofranco">Poggiofranco</option><option value="picone">Picone</option><option value="japigia">Japigia</option><option value="san pasquale">San Pasquale</option><option value="mungivacca">Mungivacca</option></select>
     <select id="ordine" aria-label="Ordina">
@@ -182,7 +193,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-15" data-nuova="1" data-titolo="Trilocale via Giovanni Gentile 55I, Japigia, Bari"
   data-prezzo-testo="205.000 €" data-lat="41.107284" data-lon="16.913382" data-esatta="1">
   <div class="foto"><div class="senza-foto"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></div><div class="velo"></div>
-    <div class="tags"><span class="tag nuova">Nuova</span></div>
+    <div class="tags"><span class="tag nuova">Nuova</span><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -195,6 +206,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>72 mq</li><li>3 locali</li><li class="d-piano" data-orig="" hidden></li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>piano e ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -215,7 +232,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in VIA MARESCIALLO VITTORIO MAGGIORE B7, Bari"
   data-prezzo-testo="215.000 €" data-lat="41.108033" data-lon="16.893376" data-esatta="1">
   <div class="foto"><img src="https://api.gabettigroup.com/images-web/immobili/2/1743/3339470/884005f0-f905-4b30-9a82-14653a900e99_w.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -228,6 +245,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>110 mq</li><li>4 locali</li><li class="d-piano" data-orig="piano Terzo">piano Terzo</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -248,7 +271,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in VIALE JAPIGIA 46, Bari"
   data-prezzo-testo="205.000 €" data-lat="41.115938" data-lon="16.891374" data-esatta="1">
   <div class="foto"><img src="https://api.gabettigroup.com/images-web/immobili/2/1743/3398017/9436100a-1f59-4b1a-bffc-dbe52309c8c7_w.webp" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -261,6 +284,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>90 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano Terzo">piano Terzo</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -281,7 +310,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento - AMPIO TRIVANI IN VENDITA LIBERO SUBITO IN VIA POSTIGLIONE!"
   data-prezzo-testo="230.000 €" data-lat="41.113575" data-lon="16.880096" data-esatta="1">
   <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-gaetano-postiglione-bari_we6pc802r59ss0fm.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -294,6 +323,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>95 mq</li><li>3 locali</li><li class="d-piano" data-orig="6° PIANO">6° PIANO</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -314,7 +349,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento - AMPIO QUADRIVANI CON TERRAZZINO!"
   data-prezzo-testo="220.000 €" data-lat="41.115645" data-lon="16.874474" data-esatta="1">
   <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-re-david-giuseppe-bari_0ceqgknoc4z6e875.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -327,6 +362,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>125 mq</li><li>4 locali</li><li class="d-piano" data-orig="1° PIANO">1° PIANO</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -347,7 +388,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento - Ampio e luminoso 3 vani, doppia esposizione, con ascensore."
   data-prezzo-testo="225.000 €" data-lat="41.102574" data-lon="16.864625" data-esatta="1">
   <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/viale-concilio-vaticano-ii-bari_azx4pagdwk5yadl1.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -360,6 +401,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>90 mq</li><li>3 locali</li><li class="d-piano" data-orig="3° PIANO">3° PIANO</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -380,7 +427,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento - Ampio 3 vani, doppia esposizione, con ascensore e cantinola."
   data-prezzo-testo="198.000 €" data-lat="41.106409" data-lon="16.867483" data-esatta="1">
   <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-giovanni-modugno-bari_lvifb4oh74y2wj44.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -393,6 +440,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>95 mq</li><li>3 locali</li><li class="d-piano" data-orig="2° PIANO">2° PIANO</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -413,7 +466,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita  a Bari"
   data-prezzo-testo="205.000 €">
   <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=29/e615a576-57ff-4585-8582-f415fc5750e7-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -426,6 +479,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>105 mq</li><li>4 locali</li><li class="d-piano" data-orig="piano Secondo">piano Secondo</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -446,7 +505,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita  a Bari"
   data-prezzo-testo="215.000 €" data-lat="41.093846" data-lon="16.890604" data-esatta="1">
   <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=29/a2f9f50d-3d02-465d-b415-1c9bebcbba34-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -459,6 +518,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>110 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano Secondo">piano Secondo</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -479,7 +544,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita  a Bari"
   data-prezzo-testo="150.000 €" data-lat="41.114660" data-lon="16.877718" data-esatta="1">
   <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=29/cf2ec7f9-1dc0-42e7-8057-34d4c8612275-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -492,6 +557,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>85 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano Terzo">piano Terzo</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -512,7 +583,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita  a Bari"
   data-prezzo-testo="228.000 €" data-lat="41.114872" data-lon="16.864112" data-esatta="1">
   <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=260/d8a50104-b3b5-414c-9812-38f1de6dc7ea-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -525,6 +596,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>105 mq</li><li>4 locali</li><li class="d-piano" data-orig="piano Settimo">piano Settimo</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -545,7 +622,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita  a Bari"
   data-prezzo-testo="218.000 €" data-lat="41.110110" data-lon="16.869989" data-esatta="1">
   <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=260/831e1cd8-fc78-41fe-aae0-303b87dea77a-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -558,6 +635,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>110 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano Quinto">piano Quinto</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -578,7 +661,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita  a Bari"
   data-prezzo-testo="190.000 €">
   <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=345/2cd679ff-1057-4617-b385-aac9969833a3-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -591,6 +674,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>110 mq</li><li>4 locali</li><li class="d-piano" data-orig="piano Terzo">piano Terzo</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -611,7 +700,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita  a Bari"
   data-prezzo-testo="105.000 €" data-lat="41.114660" data-lon="16.877718" data-esatta="1">
   <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=29/9b0a99b0-a3b3-4e07-ad4b-bb2029f8734f-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -624,6 +713,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>77 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano Secondo">piano Secondo</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -644,7 +739,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita a Bari, S. Pasquale"
   data-prezzo-testo="165.000 €" data-lat="41.104247" data-lon="16.880424" data-esatta="1">
   <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1097834/29cfb74d16a7.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -657,6 +752,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>127 mq</li><li>4 locali</li><li class="d-piano" data-orig="2° piano">2° piano</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale buono"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Prezzo buono · €/mq −33% rispetto a San Pasquale</span><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -677,7 +778,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita a Bari, Poggiofranco"
   data-prezzo-testo="195.000 €" data-lat="41.102743" data-lon="16.858299" data-esatta="1">
   <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1090501/55218deca3ea.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -690,6 +791,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>108 mq</li><li>3 locali</li><li class="d-piano" data-orig="4° piano">4° piano</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -710,7 +817,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita a Bari, Poggiofranco"
   data-prezzo-testo="216.000 €" data-lat="41.102743" data-lon="16.858299" data-esatta="1">
   <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1090502/94c6cc2b62bb.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -723,6 +830,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>120 mq</li><li>3 locali</li><li class="d-piano" data-orig="2° piano">2° piano</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -743,7 +856,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita a Bari, Poggiofranco"
   data-prezzo-testo="152.000 €" data-lat="41.102743" data-lon="16.858299" data-esatta="1">
   <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1092057/849565ecd995.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -756,6 +869,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>84 mq</li><li>3 locali</li><li class="d-piano" data-orig="4° piano">4° piano</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -776,7 +895,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita a Bari, Poggiofranco"
   data-prezzo-testo="216.000 €" data-lat="41.102743" data-lon="16.858299" data-esatta="1">
   <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1096387/3182bdeb0421.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -789,6 +908,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>120 mq</li><li>3 locali</li><li class="d-piano" data-orig="5° piano">5° piano</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -809,7 +934,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita a Bari, Japigia"
   data-prezzo-testo="220.000 €" data-lat="41.104453" data-lon="16.907540" data-esatta="1">
   <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1074076/dea74c92c75e.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -822,6 +947,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>118 mq</li><li>4 locali</li><li class="d-piano" data-orig="5° piano">5° piano</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -842,7 +973,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita a Bari, Japigia"
   data-prezzo-testo="155.000 €" data-lat="41.114843" data-lon="16.893782" data-esatta="1">
   <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1096093/c1bf1eb16aa1.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -855,6 +986,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>90 mq</li><li>3 locali</li><li class="d-piano" data-orig="1° piano">1° piano</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale buono"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Prezzo buono · €/mq −13% rispetto a Japigia</span><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -875,7 +1012,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita a Bari, Japigia"
   data-prezzo-testo="220.000 €" data-lat="41.104453" data-lon="16.907540" data-esatta="1">
   <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1075878/f46f40f93b24.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -888,6 +1025,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>115 mq</li><li>4 locali</li><li class="d-piano" data-orig="1° piano">1° piano</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -908,7 +1051,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita a Bari, Japigia"
   data-prezzo-testo="165.000 €" data-lat="41.112291" data-lon="16.901331" data-esatta="0">
   <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1060041/0557c52c6dd6.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -921,6 +1064,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>127 mq</li><li>4 locali</li><li class="d-piano" data-orig="5° piano">5° piano</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale buono"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Prezzo buono · €/mq −34% rispetto a Japigia</span><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -941,7 +1090,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita a Bari, S. Pasquale"
   data-prezzo-testo="145.000 €" data-lat="41.115301" data-lon="16.876638" data-esatta="1">
   <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1077178/10b6a43c2309.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -954,6 +1103,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>85 mq</li><li>3 locali</li><li class="d-piano" data-orig="1° piano">1° piano</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     <div class="segnali"><span class="segnale buono"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>Prezzo buono · €/mq −12% rispetto a San Pasquale</span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -974,7 +1129,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita a Bari, Picone"
   data-prezzo-testo="220.000 €" data-lat="41.108817" data-lon="16.863089" data-esatta="0">
   <div class="foto"><img src="https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1078585/c79ee6ff7148.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -987,6 +1142,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>96 mq</li><li>3 locali</li><li class="d-piano" data-orig="3° piano">3° piano</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1007,7 +1168,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Quadrilocale in vendita"
   data-prezzo-testo="230.000 €" data-lat="41.095705" data-lon="16.860709" data-esatta="1">
   <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacc6/estates/61231140/images/65253529/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1020,6 +1181,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>114 mq</li><li>4 locali</li><li class="d-piano" data-orig="piano 5 di 8">piano 5 di 8</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1040,7 +1207,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Trilocale in vendita"
   data-prezzo-testo="180.000 €" data-lat="41.114085" data-lon="16.877638" data-esatta="1">
   <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv4/estates/61236043/images/65292686/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1053,6 +1220,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>93 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano 4 di 5">piano 4 di 5</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1073,7 +1246,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Quadrilocale in vendita"
   data-prezzo-testo="227.000 €" data-lat="41.105429" data-lon="16.913247" data-esatta="1">
   <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bace3/estates/61246408/images/65614302/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1086,6 +1259,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>120 mq</li><li>4 locali</li><li class="d-piano" data-orig="piano 5 di 9">piano 5 di 9</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1106,7 +1285,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Trilocale in vendita"
   data-prezzo-testo="195.000 €" data-lat="41.115657" data-lon="16.878318" data-esatta="1">
   <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv4/estates/61271298/images/66350135/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1119,6 +1298,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>100 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano 4 di 8">piano 4 di 8</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1139,7 +1324,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Trilocale in vendita"
   data-prezzo-testo="210.000 €" data-lat="41.115756" data-lon="16.876267" data-esatta="1">
   <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv4/estates/61284203/images/66728908/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1152,6 +1337,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>95 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano 3 di 5">piano 3 di 5</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1172,7 +1363,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Bari San Pasquale Alta - APPARTAMENTO 3 VANI in Vendita"
   data-prezzo-testo="230.000 €" data-lat="41.106987" data-lon="16.880482" data-esatta="0">
   <div class="foto"><img src="https://www.vistocasa.com/immobili/fotoimmobile10551/1.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1185,6 +1376,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>113 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano 2">piano 2</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1205,7 +1402,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Bari San Pasquale Alta - APPARTAMENTO 3 VANI in Vendita"
   data-prezzo-testo="223.000 €" data-lat="41.112389" data-lon="16.882130" data-esatta="0">
   <div class="foto"><img src="https://www.vistocasa.com/immobili/fotoimmobile9646/1.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"></div>
+    <div class="tags"><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1218,6 +1415,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>102 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano 1">piano 1</li><li class="d-asc" data-orig="" hidden></li></ul>
     <div class="segnali"><span class="segnale verifica"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg>Da verificare: <b>ascensore</b></span></div>
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1242,7 +1445,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento - AMPIO QUADRIVANI CON ASCENSORE IN VIA NIZZA!"
   data-prezzo-testo="189.000 €" data-lat="41.114917" data-lon="16.876248" data-esatta="1">
   <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-nizza-bari_1j844u97r5kljhd6.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span></div>
+    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1255,6 +1458,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>120 mq</li><li>4 locali</li><li class="d-piano" data-orig="2° PIANO">2° PIANO</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1275,7 +1484,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento - QUADRILOCALE LIBERO IN VIA SUGLIA CON 2 P.AUTO E CANTINA. LAVORI "
   data-prezzo-testo="215.000 €" data-lat="41.104199" data-lon="16.915315" data-esatta="1">
   <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-tenente-cesare-suglia-bari_s3ewl0ojqle809o7.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span></div>
+    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1288,6 +1497,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>135 mq</li><li>4 locali</li><li class="d-piano" data-orig="1° PIANO">1° PIANO</li><li class="d-asc" data-orig="" hidden></li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1308,7 +1523,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita  a Bari"
   data-prezzo-testo="198.000 €" data-lat="41.106724" data-lon="16.903692" data-esatta="1">
   <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=345/0d40a23d-4c89-47e2-b402-0c46c2f12d48-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span></div>
+    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1321,6 +1536,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>100 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano Quarto">piano Quarto</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1341,7 +1562,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Trilocale in vendita"
   data-prezzo-testo="210.000 €" data-lat="41.106396" data-lon="16.872662" data-esatta="1">
   <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacg3/estates/61243127/images/66466559/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span></div>
+    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1354,6 +1575,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>100 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano 2 di 5">piano 2 di 5</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1374,7 +1601,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
   data-data="2026-12-14" data-nuova="0" data-titolo="Trilocale in vendita"
   data-prezzo-testo="198.000 €" data-lat="41.106396" data-lon="16.872662" data-esatta="1">
   <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv5/estates/61305263/images/67358014/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span></div>
+    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span><span class="tag visita" hidden></span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1387,6 +1614,12 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <ul class="dati"><li>100 mq</li><li>3 locali</li><li class="d-piano" data-orig="piano 2 di 5">piano 2 di 5</li><li class="d-asc" data-orig="ascensore">ascensore</li></ul>
     
     <div class="nota">
+      <div class="visita-riga">
+        <label>Visita <select class="c-visita"><option value="">—</option><option value="chiamare">Da chiamare</option>
+          <option value="fissata">Visita fissata</option><option value="visitata">Visitata</option></select></label>
+        <input type="datetime-local" class="c-quando" aria-label="Giorno e ora della visita" hidden>
+        <p class="nota-errore visita-errore"></p>
+      </div>
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
@@ -1436,7 +1669,8 @@ function disponi() {
     c.querySelector('.scarta').title = scartate.has(id) ? 'Rimetti tra le case' : 'Non mi interessa';
     c.classList.toggle('nascosta', (zona !== 'tutte' && c.dataset.zona !== zona)
       || (vista === 'nuove' && c.dataset.nuova !== '1')
-      || (vista === 'trattativa' && c.dataset.sezione !== 'via'));
+      || (vista === 'trattativa' && c.dataset.sezione !== 'via')
+      || (vista === 'visite' && !c.dataset.visita));
     griglie[dove].appendChild(c);
   }
   for (const [nome, g] of Object.entries(griglie)) {
@@ -1558,8 +1792,34 @@ window.applicaDati = x => {
       v.hidden = !manca.length;
       v.querySelector('b').textContent = manca.join(' e ');
     }
+    // stato della visita
+    const vi = d.visita || {}, tag = c.querySelector('.tag.visita');
+    c.dataset.visita = vi.s || '';
+    const quando = vi.s === 'fissata' && vi.quando ? new Date(vi.quando) : null;
+    tag.hidden = !vi.s;
+    tag.className = 'tag visita ' + (vi.s || '');
+    tag.textContent = { chiamare: 'Da chiamare', visitata: 'Visitata', fissata: 'Visita fissata' }[vi.s] || '';
+    if (quando && !isNaN(quando)) tag.textContent = 'Visita ' + quando.toLocaleString('it-IT',
+      { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    tag.title = vi.da ? 'Inserito da ' + vi.da : '';
+    const sel = c.querySelector('.c-visita'), q = c.querySelector('.c-quando');
+    if (document.activeElement !== sel) sel.value = vi.s || '';
+    if (document.activeElement !== q) q.value = vi.quando || '';
+    q.hidden = sel.value !== 'fissata';
   }
+  disponi();
 };
+// Stato della visita: si salva appena si cambia
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if (!el.matches('.c-visita, .c-quando')) return;
+  const c = el.closest('.casa'), sel = c.querySelector('.c-visita'), q = c.querySelector('.c-quando');
+  q.hidden = sel.value !== 'fissata';
+  const errore = c.querySelector('.visita-errore');
+  errore.textContent = '';
+  window.salvaVisita(c.dataset.id, sel.value, sel.value === 'fissata' ? q.value : '')
+    .then(esito => { if (esito !== true) errore.textContent = esito; });
+});
 // Chiamata dalla lista condivisa quando arrivano i dati dal database
 window.applicaLista = (p, s) => {
   preferite = new Set(p || []); scartate = new Set(s || []);
@@ -1655,13 +1915,32 @@ async function collega(utente) {
 
 // Salva (o cancella, se il testo è vuoto) la nota di una casa
 // Salva piano e ascensore corretti a mano ('' = non so)
+const nome = u => (u.displayName || u.email).split(' ')[0];
+// dati.<casa> = { piano, ascensore, da, il, visita: { s, quando, da, il } }
+async function salvaCampi(id, campi) {
+  const args = [];
+  for (const [k, v] of Object.entries(campi)) args.push(new FieldPath('dati', id, k), v === '' || v == null ? deleteField() : v);
+  args.push('aggiornato', serverTimestamp());
+  await updateDoc(rif, ...args);
+}
+window.salvaVisita = async (id, s, quando) => {
+  const u = auth.currentUser;
+  if (!attiva || !u) return 'Non salvato: devi prima entrare con Google';
+  try {
+    await salvaCampi(id, { visita: s ? { s, quando: quando || '', da: nome(u), il: Date.now() } : '' });
+    return true;
+  } catch (e) {
+    console.error(e);
+    return e.code === 'permission-denied' ? 'Non salvato: le regole di Firebase non lo permettono'
+      : 'Non salvato: controlla la connessione e riprova';
+  }
+};
 window.salvaDati = async (id, piano, ascensore) => {
   const u = auth.currentUser;
   if (!attiva || !u) return 'Non salvato: devi prima entrare con Google';
-  const valore = piano || ascensore
-    ? { piano, ascensore, da: (u.displayName || u.email).split(' ')[0], il: Date.now() } : deleteField();
+  const chi = piano || ascensore ? nome(u) : '';
   try {
-    await updateDoc(rif, new FieldPath('dati', id), valore, 'aggiornato', serverTimestamp());
+    await salvaCampi(id, { piano, ascensore, da: chi, il: chi ? Date.now() : '' });
     return true;
   } catch (e) {
     console.error(e);
