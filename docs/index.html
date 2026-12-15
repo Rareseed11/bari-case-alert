@@ -64,6 +64,8 @@ h3 { margin:0; font-size:1rem; font-weight:600; }
 .venduta .link { color:var(--tenue); border-color:var(--bordo); }
 .vuoto { color:var(--tenue); }
 .nascosta { display:none !important; }
+.lista { margin:10px 0 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+#lista-stato.errore { color:var(--rosso); }
 #scartate .casa { opacity:.6; }
 button.mostra { font:inherit; color:var(--tenue); background:none; border:none; text-decoration:underline; cursor:pointer; padding:0; }
 </style>
@@ -71,7 +73,8 @@ button.mostra { font:inherit; color:var(--tenue); background:none; border:none; 
 <body>
 <header>
   <h1>🏠 Case a Bari</h1>
-  <p class="sotto">Aggiornata il 15/12/2026 alle 12:27</p>
+  <p class="sotto">Aggiornata il 15/12/2026 alle 12:31</p>
+  
   <details class="mappa"><summary>🗺️ Mappa delle case</summary><div id="mappa"></div>
     <div class="legenda">🟢 disponibile · 🟡 preferita · 🔴 non più disponibile · cerchio tratteggiato = posizione approssimativa (centro del quartiere)</div>
   </details>
@@ -660,7 +663,6 @@ button.mostra { font:inherit; color:var(--tenue); background:none; border:none; 
     <h2>✕ Scartate <span>(<span id="n-scartate">0</span>)</span> <button class="mostra">mostra</button></h2>
     <div class="griglia nascosta" id="scartate"></div>
   </section>
-  <p class="sotto" style="margin-top:24px">⭐ preferite e ✕ scartate restano salvate solo su questo dispositivo.</p>
 </main>
 <script>
 const LS = { get: k => { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (_) { return new Set(); } },
@@ -706,21 +708,38 @@ function disponi() {
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   const c = b.closest('.casa');
+  const modifiche = [];   // [lista, id, aggiungi]: servono anche alla lista condivisa
+  const cambia = (lista, set, id, aggiungi) => {
+    if (set.has(id) === aggiungi) return;
+    aggiungi ? set.add(id) : set.delete(id);
+    modifiche.push([lista, id, aggiungi]);
+  };
   if (c && b.classList.contains('pref')) {
-    preferite.has(c.dataset.id) ? preferite.delete(c.dataset.id) : (preferite.add(c.dataset.id), scartate.delete(c.dataset.id));
+    const id = c.dataset.id, si = !preferite.has(id);
+    cambia('preferite', preferite, id, si);
+    if (si) cambia('scartate', scartate, id, false);
   } else if (c && b.classList.contains('scarta')) {
-    scartate.has(c.dataset.id) ? scartate.delete(c.dataset.id) : (scartate.add(c.dataset.id), preferite.delete(c.dataset.id));
-  } else if (b.classList.contains('chip')) {
+    const id = c.dataset.id, si = !scartate.has(id);
+    cambia('scartate', scartate, id, si);
+    if (si) cambia('preferite', preferite, id, false);
+  } else if (b.dataset.zona) {
     zona = b.dataset.zona;
-    document.querySelectorAll('.chip').forEach(x => x.classList.toggle('attivo', x === b));
+    document.querySelectorAll('.chip[data-zona]').forEach(x => x.classList.toggle('attivo', x === b));
   } else if (b.classList.contains('mostra')) {
     griglie.scartate.classList.toggle('nascosta');
     b.textContent = griglie.scartate.classList.contains('nascosta') ? 'mostra' : 'nascondi';
     return;
   } else return;
   LS.set('preferite', preferite); LS.set('scartate', scartate);
+  if (modifiche.length && window.inviaModifiche) window.inviaModifiche(modifiche);
   disponi();
 });
+// Chiamata dalla lista condivisa quando arrivano i dati dal database
+window.applicaLista = (p, s) => {
+  preferite = new Set(p || []); scartate = new Set(s || []);
+  LS.set('preferite', preferite); LS.set('scartate', scartate);
+  disponi();
+};
 document.getElementById('ordine').addEventListener('change', ev => { ordine = ev.target.value; disponi(); });
 
 // Mappa (Leaflet + OpenStreetMap)
