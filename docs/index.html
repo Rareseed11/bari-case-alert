@@ -58,12 +58,7 @@ details.mappa summary .ico { color:var(--accento); font-size:1.15rem; }
 .barra { position:sticky; top:0; z-index:500; margin:18px -18px 0; padding:10px 18px; display:flex; gap:10px; align-items:center;
          background:color-mix(in srgb, var(--sfondo) 78%, transparent); backdrop-filter:saturate(1.6) blur(14px);
          -webkit-backdrop-filter:saturate(1.6) blur(14px); border-bottom:1px solid var(--linea); }
-.chips { display:flex; gap:6px; overflow-x:auto; flex:1; scrollbar-width:none; }
-.chips::-webkit-scrollbar { display:none; }
-.chip { flex:none; font:inherit; font-size:.82rem; font-weight:500; padding:7px 13px; border-radius:999px; border:1px solid var(--linea);
-        background:var(--carta); color:var(--testo); cursor:pointer; transition:background .15s, color .15s; }
-.chip.attivo { background:var(--testo); color:var(--sfondo); border-color:var(--testo); }
-select { flex:none; font:inherit; font-size:.82rem; font-weight:500; padding:7px 30px 7px 12px; border-radius:999px; border:1px solid var(--linea);
+select { flex:1; min-width:0; font:inherit; font-size:.82rem; font-weight:500; padding:7px 30px 7px 12px; border-radius:999px; border:1px solid var(--linea);
          background:var(--carta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px;
          color:var(--testo); appearance:none; -webkit-appearance:none; }
 h2 { margin:30px 0 14px; font-size:1.05rem; font-weight:700; letter-spacing:-.01em; display:flex; align-items:center; gap:8px; }
@@ -124,17 +119,17 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
 <body>
 <header>
   <div class="testata">
-    <div><h1>Case a <span>Bari</span></h1><p class="sotto">Aggiornata il 15/12/2026 alle 14:12</p></div>
+    <div><h1>Case a <span>Bari</span></h1><p class="sotto">Aggiornata il 15/12/2026 alle 14:23</p></div>
     <p class="lista"><span id="lista-stato"></span><button id="lista-btn">Accedi con Google per la lista condivisa</button></p>
   </div>
   <details class="mappa"><summary><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mappa delle case</summary><div id="mappa"></div>
     <div class="legenda"><span><i style="background:#0f766e"></i>Disponibile</span><span><i style="background:#f59e0b"></i>Preferita</span>
-      <span><i style="background:#dc2626"></i>Non più disponibile</span><span><i class="tratt"></i>Posizione approssimativa</span></div>
+      <span><i style="background:#dc2626"></i>In trattativa</span><span><i class="tratt"></i>Posizione approssimativa</span></div>
   </details>
 </header>
 <main>
   <div class="barra">
-    <div class="chips"><button class="chip attivo" data-zona="tutte">Tutte</button><button class="chip" data-zona="poggiofranco">Poggiofranco</button><button class="chip" data-zona="picone">Picone</button><button class="chip" data-zona="japigia">Japigia</button><button class="chip" data-zona="san pasquale">San Pasquale</button><button class="chip" data-zona="mungivacca">Mungivacca</button></div>
+    <select id="zona" aria-label="Quartiere"><option value="tutte">Tutti i quartieri</option><option value="poggiofranco">Poggiofranco</option><option value="picone">Picone</option><option value="japigia">Japigia</option><option value="san pasquale">San Pasquale</option><option value="mungivacca">Mungivacca</option></select>
     <select id="ordine" aria-label="Ordina">
       <option value="prezzo-su">Prezzo più basso</option>
       <option value="prezzo-giu">Prezzo più alto</option>
@@ -788,28 +783,8 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <div class="piede"><span class="trovata">14/12</span><div class="links"><a class="link" href="https://www.vistocasa.com/it/immobile.aspx?ArticoliId=9646" target="_blank" rel="noopener">Vistocasa</a></div></div>
   </div>
 </article><p class="vuoto">Nessuna casa.</p></div>
-  <h2>Non più disponibili <span class="conta" id="n-via">3</span></h2>
+  <h2>In trattativa <span class="conta" id="n-via">1</span></h2>
   <div class="griglia" id="via">
-<article class="casa venduta" id="iconacasa-38049" data-id="iconacasa-38049" data-sezione="via"
-  data-zona="san pasquale" data-prezzo="210000" data-eurmq="2414"
-  data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento - TRIVANI LIBERO SUBITO CON CANTINA E POSTO AUTO"
-  data-prezzo-testo="210.000 €" data-lat="41.105940" data-lon="16.881863" data-esatta="0">
-  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-giuseppe-zanardelli-bari_76em1rgrwmf56sdm.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"><span class="tag via">Venduta · 15/12</span></div>
-    <div class="azioni">
-      <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
-      <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
-    </div>
-    <div class="prezzo-foto"><span class="prezzo">210.000 €</span><span class="eurmq">2.414 €/mq</span></div>
-  </div>
-  <div class="corpo">
-    <h3>Appartamento - TRIVANI LIBERO SUBITO CON CANTINA E POSTO AUTO</h3>
-    <p class="dove"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>San Pasquale</span></p>
-    <ul class="dati"><li>87 mq</li><li>3 locali</li></ul>
-    
-    <div class="piede"><span class="trovata">14/12</span><div class="links"><a class="link" href="https://www.iconacasa.com/index.php/opportunita/property/38049-bari-san-pasquale-vendita-appartamento" target="_blank" rel="noopener">Icona Casa</a></div></div>
-  </div>
-</article>
 <article class="casa venduta" id="tecnocasa-61305263" data-id="tecnocasa-61305263" data-sezione="via"
   data-zona="altro" data-prezzo="198000" data-eurmq="1980"
   data-data="2026-12-14" data-nuova="0" data-titolo="Trilocale in vendita"
@@ -829,27 +804,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     
     <div class="piede"><span class="trovata">14/12</span><div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61305263.html" target="_blank" rel="noopener">Tecnocasa</a></div></div>
   </div>
-</article>
-<article class="casa venduta" id="vistocasa-10548" data-id="vistocasa-10548" data-sezione="via"
-  data-zona="altro" data-prezzo="0" data-eurmq="0"
-  data-data="2026-12-14" data-nuova="0" data-titolo="Annuncio Vistocasa n. 10548"
-  data-prezzo-testo="">
-  <div class="foto"><div class="senza-foto"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></div><div class="velo"></div>
-    <div class="tags"><span class="tag via">Tolta dal sito · 15/12</span></div>
-    <div class="azioni">
-      <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
-      <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
-    </div>
-    <div class="prezzo-foto"><span class="prezzo"></span><span class="eurmq"></span></div>
-  </div>
-  <div class="corpo">
-    <h3>Annuncio Vistocasa n. 10548</h3>
-    <p class="dove"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>?</span></p>
-    <ul class="dati"></ul>
-    
-    <div class="piede"><span class="trovata">14/12</span><div class="links"></div></div>
-  </div>
-</article><p class="vuoto">Nessuna negli ultimi 30 giorni.</p></div>
+</article><p class="vuoto">Nessuna casa in trattativa.</p></div>
   <section id="sez-scartate" class="nascosta">
     <h2>Scartate <span class="conta" id="n-scartate">0</span> <button class="mostra">Mostra</button></h2>
     <div class="griglia nascosta" id="scartate"></div>
@@ -914,9 +869,6 @@ document.addEventListener('click', ev => {
     const id = c.dataset.id, si = !scartate.has(id);
     cambia('scartate', scartate, id, si);
     if (si) cambia('preferite', preferite, id, false);
-  } else if (b.dataset.zona) {
-    zona = b.dataset.zona;
-    document.querySelectorAll('.chip[data-zona]').forEach(x => x.classList.toggle('attivo', x === b));
   } else if (b.classList.contains('mostra')) {
     griglie.scartate.classList.toggle('nascosta');
     b.textContent = griglie.scartate.classList.contains('nascosta') ? 'Mostra' : 'Nascondi';
@@ -932,6 +884,7 @@ window.applicaLista = (p, s) => {
   LS.set('preferite', preferite); LS.set('scartate', scartate);
   disponi();
 };
+document.getElementById('zona').addEventListener('change', ev => { zona = ev.target.value; disponi(); });
 document.getElementById('ordine').addEventListener('change', ev => { ordine = ev.target.value; disponi(); });
 
 // Mappa (Leaflet + OpenStreetMap)
