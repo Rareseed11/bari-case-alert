@@ -971,6 +971,7 @@
    "ricontrollato_il": "2026-12-15",
    "trattativa": "2026-12-15",
    "trovato_il": "2026-12-14",
+   "verifica": 2,
    "visto_il": "2026-12-15"
   },
   "iconacasa:35331": {
@@ -1281,6 +1282,7 @@
    "ricontrollato_il": "2026-12-15",
    "trattativa": "2026-12-15",
    "trovato_il": "2026-12-14",
+   "verifica": 2,
    "visto_il": "2026-12-15"
   },
   "iconacasa:39861": {
@@ -2225,10 +2227,11 @@
     "zona": null,
     "zona_stimata": false
    },
+   "motivo": "foto con scritta VENDU",
+   "non_disponibile": "2026-12-15",
    "notificato": false,
    "prezzo": 175000,
    "ricontrollato_il": "2026-12-15",
-   "trattativa": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2376,6 +2379,7 @@
    "ricontrollato_il": "2026-12-15",
    "trattativa": "2026-12-15",
    "trovato_il": "2026-12-14",
+   "verifica": 2,
    "visto_il": "2026-12-15"
   },
   "professionecasa:3330153": {
@@ -3545,6 +3549,7 @@
    "ricontrollato_il": "2026-12-15",
    "trattativa": "2026-12-15",
    "trovato_il": "2026-12-14",
+   "verifica": 2,
    "visto_il": "2026-12-15"
   },
   "tecnocasa:61243955": {
@@ -4009,15 +4014,19 @@
   "tecnocasa:61305263": {
    "assente": 0,
    "info": {
-    "ascensore": null,
+    "ascensore": true,
     "fonte": "tecnocasa",
     "foto": "https://cdn-media.medialabtc.it/it/agencies/bacv5/estates/61305263/images/67358014/gallery_media.jpeg",
-    "impronta": "198k-100mq",
+    "impronta": "198k-100mq-p2",
     "indirizzo": "Bari, Via Andrea Gabrieli",
+    "lat": null,
     "locali": 3,
+    "lon": null,
     "mq": 100,
-    "piano": "",
+    "piano": "2 di 5 con ascensore (piano ba",
+    "piano_n": 2,
     "prezzo": 198000,
+    "testo": "Bari, Via Andrea Gabrieli - Parco Due Giugno",
     "titolo": "Trilocale in vendita",
     "url": "https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61305263.html",
     "zona": "Parco Due Giugno",
@@ -4028,6 +4037,7 @@
    "ricontrollato_il": "2026-12-15",
    "trattativa": "2026-12-15",
    "trovato_il": "2026-12-14",
+   "verifica": 2,
    "visto_il": "2026-12-15"
   },
   "tecnocasa:61305291": {
@@ -5144,7 +5154,7 @@
   },
   "vistocasa:10633": {
    "notificato": false,
-   "prezzo": 119000,
+   "prezzo": 105000,
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -5743,7 +5753,7 @@
   }
  },
  "errori_consecutivi": {
-  "email": 1,
+  "email": 0,
   "gabetti": 0,
   "iconacasa": 0,
   "professionecasa": 0,
@@ -5797,5 +5807,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-15T16:02:43"
+ "ultimo_controllo": "2026-12-15T16:16:24"
 }
