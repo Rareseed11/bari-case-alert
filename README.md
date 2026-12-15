@@ -40,11 +40,14 @@ siti, ricevi **un solo messaggio** con tutti i link. Se un annuncio già visto
 **Pagina web con tutte le case:** https://rareseed11.github.io/bari-case-alert/
 (GitHub Pages, cartella `docs/`), aggiornata a ogni controllo e subito dopo
 ogni modifica al codice o a `config.json`. Contiene:
-- **NEWS**: le case degli ultimi 3 giorni, poi tutte le altre disponibili;
-- **⭐ preferite e ✕ scartate**: salvate solo sul telefono/browser che usi;
-- **filtri per quartiere e ordinamento** (più recenti, prezzo, €/mq);
-- **segnali**: 📉 ribasso di prezzo, 💰 prezzo buono (€/mq almeno il 10% sotto
-  la media del quartiere), ⚠️ piano o ascensore da verificare;
+- **un'unica lista con tutte le case**, ordinate dal prezzo più basso; le
+  case degli ultimi 3 giorni hanno l'etichetta "Nuova" e si mettono in cima
+  scegliendo **"Nuove prima"** nell'ordinamento;
+- **preferite e scartate**: con l'accesso Google (Firebase) la lista è
+  condivisa tra le persone autorizzate, altrimenti resta sul telefono;
+- **filtri per quartiere e ordinamento** (prezzo, €/mq, nuove prima);
+- **segnali**: ribasso di prezzo, prezzo buono (€/mq almeno il 10% sotto
+  la media del quartiere), piano o ascensore da verificare;
 - **mappa** (OpenStreetMap): posizione dalle coordinate del sito o
   dall'indirizzo (salvate in `data/coordinate.json`); se manca, centro del
   quartiere (cerchio tratteggiato);

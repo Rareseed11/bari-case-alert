@@ -20,12 +20,26 @@ from .mappa import quartiere_noto
 from .notifica import NOMI_FONTI
 
 GIORNI_NON_DISPONIBILI = 30  # per quanto tempo mostrare le case non più disponibili
-GIORNI_NUOVA = 1             # per quanti giorni una casa ha l'etichetta "Nuova" (1 = solo oggi)
-GIORNI_NEWS = 3              # case segnalate negli ultimi N giorni: sezione NEWS in cima
+GIORNI_NEWS = 3              # case segnalate negli ultimi N giorni: etichetta "Nuova" e ordinamento "Nuove prima"
 SOGLIA_PREZZO_BUONO = 0.90   # €/mq almeno il 10% sotto la media del quartiere
 MIN_CASE_PER_MEDIA = 3       # servono almeno 3 case nel quartiere per fare la media
 
 e = html.escape
+
+def _icona(percorso: str, cls: str = "") -> str:
+    return (f'<svg class="ico {cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" '
+            f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{percorso}</svg>')
+
+ICO_STELLA = _icona('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>', "stella")
+ICO_X = _icona('<path d="M6 6l12 12M18 6L6 18"/>', "x")
+ICO_RIPRISTINA = _icona('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/>', "ripristina")
+ICO_PIN = _icona('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')
+ICO_GIU = _icona('<path d="M12 5v14M6 13l6 6 6-6"/>')
+ICO_SU = _icona('<path d="M12 19V5M6 11l6-6 6 6"/>')
+ICO_STELLINA = _icona('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>')
+ICO_ATTENZIONE = _icona('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/>')
+ICO_MAPPA = _icona('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>')
+ICO_CASA = _icona('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>')
 
 
 def _euro(n) -> str:
@@ -101,7 +115,7 @@ def _medie_quartieri(gruppi) -> dict[str, float]:
     return {q: sum(v) / len(v) for q, v in valori.items() if len(v) >= MIN_CASE_PER_MEDIA}
 
 
-def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni) -> str:
+def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni, primo_giorno: str = "") -> str:
     chiave, v = gruppo[0]
     i = _info(gruppo)
     fonte = chiave.split(":")[0]
@@ -113,12 +127,15 @@ def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni) -> str:
     q = quartiere_noto(i)
 
     etichette = []
+    nuova = False
     if disponibile:
+        # "Nuova": segnalata negli ultimi giorni (esclusa la prima infornata)
         try:
-            if (oggi - date.fromisoformat(segnalata[:10])).days < GIORNI_NUOVA:
-                etichette.append('<span class="tag nuova">Nuova</span>')
+            nuova = (oggi - date.fromisoformat(segnalata[:10])).days < GIORNI_NEWS and segnalata[:10] > primo_giorno
         except ValueError:
             pass
+        if nuova:
+            etichette.append('<span class="tag nuova">Nuova</span>')
     else:
         motivo = v.get("motivo") or "non più disponibile"
         etichette.append(f'<span class="tag via">{e(motivo.capitalize())} · {_data(v.get("non_disponibile", ""))}</span>')
@@ -128,15 +145,15 @@ def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni) -> str:
     if i.get("prezzo") and iniziale and i["prezzo"] != iniziale:
         diff = i["prezzo"] - iniziale
         segnali.append(f'<span class="segnale {"giu" if diff < 0 else "su"}">'
-                       f'{"📉 Ribassata" if diff < 0 else "📈 Aumentata"} di {_euro(abs(diff))} '
+                       f'{ICO_GIU if diff < 0 else ICO_SU}{"Ribassata" if diff < 0 else "Aumentata"} di {_euro(abs(diff))} '
                        f'<s>{_euro(iniziale)}</s></span>')
     m = _eur_mq(i)
     if disponibile and m and q in medie and m <= medie[q] * SOGLIA_PREZZO_BUONO:
         sconto = round((1 - m / medie[q]) * 100)
-        segnali.append(f'<span class="segnale buono">💰 Prezzo buono: €/mq {sconto}% sotto la media di {e(q.title())}</span>')
+        segnali.append(f'<span class="segnale buono">{ICO_STELLINA}Prezzo buono · €/mq −{sconto}% rispetto a {e(q.title())}</span>')
     mancanti = [x for x, manca in [("piano", not i.get("piano")), ("ascensore", i.get("ascensore") is None)] if manca]
     if disponibile and mancanti:
-        segnali.append(f'<span class="segnale verifica">⚠️ Da verificare: {" e ".join(mancanti)}</span>')
+        segnali.append(f'<span class="segnale verifica">{ICO_ATTENZIONE}Da verificare: {" e ".join(mancanti)}</span>')
 
     dati = [x for x in [f'{i["mq"]} mq' if i.get("mq") else "",
                         f'{i["locali"]} locali' if i.get("locali") else "",
@@ -165,95 +182,147 @@ def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni) -> str:
         pos = (pos[0] + r * math.sin(ang), pos[1] + r * math.cos(ang) * 1.3, False)
     attr_pos = (f' data-lat="{pos[0]:.6f}" data-lon="{pos[1]:.6f}" data-esatta="{1 if pos[2] else 0}"'
                 if pos else "")
+    foto_html = foto or f'<div class="senza-foto">{ICO_CASA}</div>'
+    dati_html = "".join(f"<li>{e(x)}</li>" for x in dati)
     return f"""
 <article class="casa{'' if disponibile else ' venduta'}" id="{id_casa}" data-id="{id_casa}" data-sezione="{sezione}"
   data-zona="{e(q or 'altro')}" data-prezzo="{i.get('prezzo') or 0}" data-eurmq="{round(m) if m else 0}"
-  data-data="{e(segnalata)}" data-titolo="{e(titolo[:80])}" data-prezzo-testo="{e(_euro(i.get('prezzo')))}"{attr_pos}>
-  <div class="foto">{foto}<div class="tags">{''.join(etichette)}</div>
-    <div class="azioni"><button class="pref" title="Mi interessa" aria-label="Mi interessa">☆</button><button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">✕</button></div>
+  data-data="{e(segnalata)}" data-nuova="{1 if nuova else 0}" data-titolo="{e(titolo[:80])}"
+  data-prezzo-testo="{e(_euro(i.get('prezzo')))}"{attr_pos}>
+  <div class="foto">{foto_html}<div class="velo"></div>
+    <div class="tags">{''.join(etichette)}</div>
+    <div class="azioni">
+      <button class="pref" title="Mi interessa" aria-label="Mi interessa">{ICO_STELLA}</button>
+      <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa">{ICO_X}{ICO_RIPRISTINA}</button>
+    </div>
+    <div class="prezzo-foto"><span class="prezzo">{e(_euro(i.get("prezzo")))}</span><span class="eurmq">{e(_euro(m) + "/mq" if m else "")}</span></div>
   </div>
-  <div class="testo">
-    <div class="prezzo">{e(_euro(i.get("prezzo")))} <small>{e(_euro(m) + "/mq" if m else "")}</small></div>
+  <div class="corpo">
     <h3>{e(titolo)}</h3>
-    <p class="dove">📍 {e(dove or '?')}</p>
-    <p class="dati">{e(' · '.join(dati))}</p>
-    {''.join(segnali)}
-    <p class="trovata">Segnalata il {_quando(segnalata)}</p>
-    <div class="links">{''.join(link)}</div>
+    <p class="dove">{ICO_PIN}<span>{e(dove or '?')}</span></p>
+    <ul class="dati">{dati_html}</ul>
+    {'<div class="segnali">' + ''.join(segnali) + '</div>' if segnali else ''}
+    <div class="piede"><span class="trovata">{_quando(segnalata)}</span><div class="links">{''.join(link)}</div></div>
   </div>
 </article>"""
 
 
 CSS = """
-:root { --sfondo:#f4f4f1; --carta:#fff; --testo:#1d1d1b; --tenue:#6b6b66; --verde:#1f7a4d; --rosso:#b3261e;
-        --giallo:#8a6100; --bordo:#e2e2dc; --oro:#e0a100; }
+:root {
+  --sfondo:#f5f6f8; --carta:#ffffff; --testo:#0f172a; --tenue:#64748b; --linea:#e5e7eb; --morbido:#f1f5f9;
+  --accento:#0f766e; --accento-tenue:#ccfbf1; --rosso:#dc2626; --ambra:#b45309; --ambra-tenue:#fef3c7;
+  --verde:#15803d; --verde-tenue:#dcfce7; --oro:#f59e0b;
+  --ombra:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+  --raggio:18px;
+}
 @media (prefers-color-scheme: dark) {
-  :root { --sfondo:#161615; --carta:#22221f; --testo:#ecece8; --tenue:#a3a39c; --verde:#4cc38a; --rosso:#ff8a80;
-          --giallo:#f0c050; --bordo:#34342f; --oro:#f5c542; }
+  :root {
+    --sfondo:#0b0f14; --carta:#121821; --testo:#e6edf3; --tenue:#8b98a8; --linea:#222c38; --morbido:#1a2230;
+    --accento:#2dd4bf; --accento-tenue:#0f3b37; --rosso:#f87171; --ambra:#fbbf24; --ambra-tenue:#3a2c0b;
+    --verde:#4ade80; --verde-tenue:#123320; --oro:#fbbf24;
+    --ombra:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
 }
 * { box-sizing:border-box; }
-body { margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--sfondo); color:var(--testo); }
-header, main { max-width:1100px; margin:auto; padding:12px 16px; }
-h1 { margin:8px 0 4px; font-size:1.6rem; }
-.sotto { color:var(--tenue); font-size:.9rem; margin:0; }
-h2 { margin:22px 0 12px; font-size:1.2rem; }
-h2 span { color:var(--tenue); font-weight:normal; }
-.barra { position:sticky; top:0; z-index:500; background:var(--sfondo); padding:8px 0; display:flex; gap:8px; align-items:center; border-bottom:1px solid var(--bordo); }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--sfondo); color:var(--testo);
+       -webkit-font-smoothing:antialiased; }
+.ico { width:1em; height:1em; flex:none; vertical-align:-.125em; }
+header, main { max-width:1180px; margin:auto; padding:0 18px; }
+header { padding-top:28px; }
+.testata { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+h1 { margin:0; font-size:2rem; line-height:1.1; font-weight:800; letter-spacing:-.035em; }
+h1 span { color:var(--accento); }
+.sotto { color:var(--tenue); font-size:.85rem; margin:6px 0 0; }
+.lista { margin:0; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+#lista-btn { font:inherit; font-weight:600; font-size:.85rem; padding:8px 14px; border-radius:999px; border:1px solid var(--linea);
+             background:var(--carta); color:var(--testo); cursor:pointer; box-shadow:var(--ombra); }
+#lista-stato { font-size:.8rem; color:var(--tenue); }
+#lista-stato.ok::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--verde); margin-right:6px; vertical-align:1px; }
+#lista-stato.errore { color:var(--rosso); }
+details.mappa { margin-top:20px; background:var(--carta); border-radius:var(--raggio); box-shadow:var(--ombra); overflow:hidden; }
+details.mappa summary { padding:14px 18px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:10px; list-style:none; }
+details.mappa summary::-webkit-details-marker { display:none; }
+details.mappa summary::after { content:"Apri"; margin-left:auto; font-size:.8rem; font-weight:500; color:var(--tenue); }
+details.mappa[open] summary::after { content:"Chiudi"; }
+details.mappa summary .ico { color:var(--accento); font-size:1.15rem; }
+#mappa { height:400px; }
+.legenda { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.78rem; color:var(--tenue); padding:10px 18px 14px; }
+.legenda i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:0; }
+.legenda i.tratt { background:transparent !important; border:2px dashed var(--tenue); }
+.barra { position:sticky; top:0; z-index:500; margin:18px -18px 0; padding:10px 18px; display:flex; gap:10px; align-items:center;
+         background:color-mix(in srgb, var(--sfondo) 78%, transparent); backdrop-filter:saturate(1.6) blur(14px);
+         -webkit-backdrop-filter:saturate(1.6) blur(14px); border-bottom:1px solid var(--linea); }
 .chips { display:flex; gap:6px; overflow-x:auto; flex:1; scrollbar-width:none; }
 .chips::-webkit-scrollbar { display:none; }
-.chip { flex:none; }
-.chip { font:inherit; font-size:.85rem; padding:5px 11px; border-radius:99px; border:1px solid var(--bordo); background:var(--carta); color:var(--testo); cursor:pointer; }
+.chip { flex:none; font:inherit; font-size:.82rem; font-weight:500; padding:7px 13px; border-radius:999px; border:1px solid var(--linea);
+        background:var(--carta); color:var(--testo); cursor:pointer; transition:background .15s, color .15s; }
 .chip.attivo { background:var(--testo); color:var(--sfondo); border-color:var(--testo); }
-select { flex:none; font:inherit; font-size:.85rem; padding:5px 8px; border-radius:8px; border:1px solid var(--bordo); background:var(--carta); color:var(--testo); }
-details.mappa { margin-top:14px; background:var(--carta); border:1px solid var(--bordo); border-radius:12px; overflow:hidden; }
-details.mappa summary { padding:10px 14px; cursor:pointer; font-weight:600; }
-#mappa { height:380px; }
-.legenda { font-size:.8rem; color:var(--tenue); padding:6px 14px 10px; }
-.griglia { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
-.casa { background:var(--carta); border:1px solid var(--bordo); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; scroll-margin-top:64px; }
-.casa.evidenzia { outline:3px solid var(--oro); }
-.foto { position:relative; aspect-ratio:4/3; background:var(--bordo); }
+select { flex:none; font:inherit; font-size:.82rem; font-weight:500; padding:7px 30px 7px 12px; border-radius:999px; border:1px solid var(--linea);
+         background:var(--carta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px;
+         color:var(--testo); appearance:none; -webkit-appearance:none; }
+h2 { margin:30px 0 14px; font-size:1.05rem; font-weight:700; letter-spacing:-.01em; display:flex; align-items:center; gap:8px; }
+h2 .conta { font-size:.75rem; font-weight:600; color:var(--tenue); background:var(--morbido); padding:2px 9px; border-radius:999px; }
+.griglia { display:grid; gap:18px; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+.casa { background:var(--carta); border-radius:var(--raggio); overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--ombra);
+        scroll-margin-top:70px; transition:transform .2s ease, box-shadow .2s ease; }
+@media (hover:hover) { .casa:hover { transform:translateY(-2px); box-shadow:0 2px 4px rgba(15,23,42,.06), 0 16px 32px rgba(15,23,42,.1); } }
+.casa.evidenzia { outline:3px solid var(--oro); outline-offset:2px; }
+.foto { position:relative; aspect-ratio:4/3; background:var(--morbido); }
 .foto img { width:100%; height:100%; object-fit:cover; display:block; }
-.tags { position:absolute; top:8px; left:8px; display:flex; gap:6px; }
-.tag { font-size:.75rem; font-weight:600; padding:3px 8px; border-radius:99px; color:#fff; }
-.tag.nuova { background:var(--verde); }
-.tag.via { background:var(--rosso); }
-.azioni { position:absolute; top:8px; right:8px; display:flex; gap:6px; }
-.azioni button { width:36px; height:36px; border-radius:50%; border:none; background:rgba(0,0,0,.55); color:#fff; font-size:1.1rem; cursor:pointer; }
-.casa.preferita .pref { background:var(--oro); color:#000; }
-.testo { padding:12px 14px 14px; display:flex; flex-direction:column; gap:4px; flex:1; }
-.prezzo { font-size:1.35rem; font-weight:700; }
-.prezzo small { font-size:.8rem; font-weight:normal; color:var(--tenue); }
-h3 { margin:0; font-size:1rem; font-weight:600; }
-.testo p { margin:0; font-size:.92rem; }
-.dove, .trovata { color:var(--tenue); }
-.trovata { font-size:.8rem !important; }
-.segnale { font-size:.85rem; font-weight:600; }
-.segnale s { font-weight:normal; color:var(--tenue); }
-.segnale.giu, .segnale.buono { color:var(--verde); }
-.segnale.su { color:var(--rosso); }
-.segnale.verifica { color:var(--giallo); font-weight:normal; }
-.links { margin-top:auto; padding-top:8px; display:flex; flex-wrap:wrap; gap:6px; }
-.link { text-decoration:none; font-size:.85rem; font-weight:600; color:var(--verde); border:1px solid var(--verde); border-radius:8px; padding:4px 10px; }
-.link.via { color:var(--tenue); border-color:var(--bordo); text-decoration:line-through; }
-.venduta { opacity:.75; }
-.venduta img { filter:grayscale(1); }
-.venduta .link { color:var(--tenue); border-color:var(--bordo); }
-.vuoto { color:var(--tenue); }
+.senza-foto { position:absolute; inset:0; display:grid; place-items:center; color:var(--tenue); font-size:2.4rem; opacity:.5; }
+.velo { position:absolute; inset:auto 0 0 0; height:55%; background:linear-gradient(to top, rgba(0,0,0,.62), transparent); pointer-events:none; }
+.tags { position:absolute; top:12px; left:12px; display:flex; gap:6px; }
+.tag { font-size:.72rem; font-weight:600; padding:4px 10px; border-radius:999px; color:#fff; backdrop-filter:blur(8px); }
+.tag.nuova { background:var(--accento); color:#fff; }
+.tag.via { background:rgba(220,38,38,.9); }
+.azioni { position:absolute; top:10px; right:10px; display:flex; gap:8px; }
+.azioni button { width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.25); display:grid; place-items:center;
+                 background:rgba(15,23,42,.35); color:#fff; font-size:1.05rem; cursor:pointer; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+                 transition:transform .15s, background .15s; }
+.azioni button:active { transform:scale(.92); }
+.casa.preferita .pref { background:var(--oro); border-color:var(--oro); color:#1f1300; }
+.casa.preferita .pref .stella { fill:currentColor; }
+.scarta .ripristina, .casa.scartata .scarta .x { display:none; }
+.casa.scartata .scarta .ripristina { display:block; }
+.prezzo-foto { position:absolute; left:14px; bottom:12px; right:14px; color:#fff; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.prezzo { font-size:1.5rem; font-weight:800; letter-spacing:-.03em; text-shadow:0 1px 8px rgba(0,0,0,.25); }
+.eurmq { font-size:.8rem; opacity:.85; }
+.corpo { padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1; }
+h3 { margin:0; font-size:.98rem; font-weight:600; line-height:1.35; letter-spacing:-.005em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.dove { margin:0; color:var(--tenue); font-size:.85rem; display:flex; gap:6px; align-items:flex-start; }
+.dove .ico { margin-top:.2em; }
+.dati { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+.dati li { font-size:.78rem; font-weight:500; background:var(--morbido); padding:4px 9px; border-radius:8px; }
+.segnali { display:flex; flex-direction:column; gap:6px; }
+.segnale { font-size:.8rem; font-weight:600; display:flex; align-items:center; gap:6px; padding:6px 10px; border-radius:10px; width:fit-content; }
+.segnale s { font-weight:400; opacity:.7; }
+.segnale.giu, .segnale.buono { color:var(--verde); background:var(--verde-tenue); }
+.segnale.su { color:var(--rosso); background:color-mix(in srgb, var(--rosso) 12%, transparent); }
+.segnale.verifica { color:var(--ambra); background:var(--ambra-tenue); font-weight:500; }
+.piede { margin-top:auto; padding-top:10px; border-top:1px solid var(--linea); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.trovata { font-size:.75rem; color:var(--tenue); }
+.links { display:flex; flex-wrap:wrap; gap:6px; }
+.link { text-decoration:none; font-size:.78rem; font-weight:600; color:var(--accento); background:var(--accento-tenue); border-radius:999px; padding:5px 11px; }
+.link.via { color:var(--tenue); background:var(--morbido); text-decoration:line-through; }
+.venduta .foto img { filter:grayscale(1) brightness(.9); }
+.venduta { opacity:.8; }
+.venduta .link { color:var(--tenue); background:var(--morbido); }
+.vuoto { color:var(--tenue); font-size:.9rem; }
 .nascosta { display:none !important; }
-.lista { margin:10px 0 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-#lista-stato.errore { color:var(--rosso); }
-#scartate .casa { opacity:.6; }
-button.mostra { font:inherit; color:var(--tenue); background:none; border:none; text-decoration:underline; cursor:pointer; padding:0; }
+#scartate .casa { opacity:.55; }
+button.mostra { font:inherit; font-size:.8rem; font-weight:600; color:var(--accento); background:none; border:none; cursor:pointer; padding:0; margin-left:4px; }
+footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--tenue); font-size:.75rem; }
+.leaflet-popup-content { font:13px/1.45 Inter,system-ui,sans-serif; }
 """
 
 JS = """
 const LS = { get: k => { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (_) { return new Set(); } },
              set: (k, s) => localStorage.setItem(k, JSON.stringify([...s])) };
 let preferite = LS.get('preferite'), scartate = LS.get('scartate');
-let zona = 'tutte', ordine = 'recenti';
+let zona = 'tutte', ordine = 'prezzo-su';
 const carte = [...document.querySelectorAll('.casa')];
-const griglie = { news: document.getElementById('news'), disp: document.getElementById('disp'), via: document.getElementById('via'),
+const griglie = { disp: document.getElementById('disp'), via: document.getElementById('via'),
                   pref: document.getElementById('pref'), scartate: document.getElementById('scartate') };
 
 function confronta(a, b) {
@@ -261,7 +330,8 @@ function confronta(a, b) {
   if (ordine === 'prezzo-su') return n(a, 'prezzo') - n(b, 'prezzo');
   if (ordine === 'prezzo-giu') return (Number(b.dataset.prezzo) || 0) - (Number(a.dataset.prezzo) || 0);
   if (ordine === 'eurmq') return n(a, 'eurmq') - n(b, 'eurmq');
-  return b.dataset.data.localeCompare(a.dataset.data);
+  // "Nuove prima": prima le case degli ultimi giorni, poi tutte dalla più recente
+  return (b.dataset.nuova - a.dataset.nuova) || b.dataset.data.localeCompare(a.dataset.data);
 }
 
 function disponi() {
@@ -269,8 +339,7 @@ function disponi() {
     const id = c.dataset.id;
     const dove = scartate.has(id) ? 'scartate' : preferite.has(id) ? 'pref' : c.dataset.sezione;
     c.classList.toggle('preferita', preferite.has(id));
-    c.querySelector('.pref').textContent = preferite.has(id) ? '★' : '☆';
-    c.querySelector('.scarta').textContent = scartate.has(id) ? '↺' : '✕';
+    c.classList.toggle('scartata', scartate.has(id));
     c.querySelector('.scarta').title = scartate.has(id) ? 'Rimetti tra le case' : 'Non mi interessa';
     c.classList.toggle('nascosta', zona !== 'tutte' && c.dataset.zona !== zona);
     griglie[dove].appendChild(c);
@@ -310,7 +379,7 @@ document.addEventListener('click', ev => {
     document.querySelectorAll('.chip[data-zona]').forEach(x => x.classList.toggle('attivo', x === b));
   } else if (b.classList.contains('mostra')) {
     griglie.scartate.classList.toggle('nascosta');
-    b.textContent = griglie.scartate.classList.contains('nascosta') ? 'mostra' : 'nascondi';
+    b.textContent = griglie.scartate.classList.contains('nascosta') ? 'Mostra' : 'Nascondi';
     return;
   } else return;
   LS.set('preferite', preferite); LS.set('scartate', scartate);
@@ -335,7 +404,7 @@ function aggiornaMappa() {
     if (!c.dataset.lat || c.classList.contains('nascosta') || scartate.has(c.dataset.id)) continue;
     const ll = [Number(c.dataset.lat), Number(c.dataset.lon)];
     const via = c.dataset.sezione === 'via', esatta = c.dataset.esatta === '1';
-    const colore = preferite.has(c.dataset.id) ? '#e0a100' : via ? '#b3261e' : '#1f7a4d';
+    const colore = preferite.has(c.dataset.id) ? '#f59e0b' : via ? '#dc2626' : '#0f766e';
     const m = L.circleMarker(ll, { radius: esatta ? 8 : 11, color: colore, weight: 2, fillColor: colore,
                                    fillOpacity: esatta ? 0.75 : 0.15, dashArray: esatta ? null : '4 4' });
     const div = document.createElement('div');
@@ -378,7 +447,7 @@ const auth = getAuth(app), db = getFirestore(app);
 const rif = doc(db, 'liste', 'condivisa');
 const btn = document.getElementById('lista-btn'), stato = document.getElementById('lista-stato');
 let attiva = false, stop = null;
-const scrivi = (t, errore) => { stato.textContent = t; stato.classList.toggle('errore', !!errore); };
+const scrivi = (t, errore) => { stato.textContent = t; stato.classList.toggle('errore', !!errore); stato.classList.remove('ok'); };
 
 async function collega(utente) {
   scrivi('Collegamento…');
@@ -397,15 +466,15 @@ async function collega(utente) {
     stop = onSnapshot(rif, x => {
       const v = x.data() || {};
       window.applicaLista(v.preferite, v.scartate);
-      scrivi('👥 Lista condivisa attiva');
-    }, () => scrivi('⚠️ Lista condivisa non raggiungibile', true));
+      scrivi('Lista condivisa attiva'); stato.classList.add('ok');
+    }, () => scrivi('Lista condivisa non raggiungibile', true));
     attiva = true;
   } catch (e) {
     console.error(e);
     attiva = false;
     scrivi(e.code === 'permission-denied'
-      ? '⛔ ' + utente.email + ' non è autorizzato: chiedi di essere aggiunto'
-      : '⚠️ Lista condivisa non raggiungibile', true);
+      ? utente.email + ' non è autorizzato: chiedi di essere aggiunto'
+      : 'Lista condivisa non raggiungibile', true);
   }
 }
 
@@ -413,21 +482,21 @@ window.inviaModifiche = async modifiche => {
   if (!attiva) return;
   const agg = { aggiornato: serverTimestamp() };
   for (const [lista, id, aggiungi] of modifiche) agg[lista] = aggiungi ? arrayUnion(id) : arrayRemove(id);
-  try { await updateDoc(rif, agg); } catch (e) { scrivi('⚠️ Modifica non salvata online', true); }
+  try { await updateDoc(rif, agg); } catch (e) { scrivi('Modifica non salvata online', true); }
 };
 
 onAuthStateChanged(auth, utente => {
   if (stop) { stop(); stop = null; }
   attiva = false;
   if (utente) {
-    btn.textContent = '👤 ' + (utente.displayName || utente.email).split(' ')[0] + ' · Esci';
+    btn.textContent = (utente.displayName || utente.email).split(' ')[0] + ' · Esci';
     collega(utente);
   } else {
-    btn.textContent = '👥 Accedi con Google';
+    btn.textContent = 'Accedi con Google';
     scrivi('per la lista condivisa');
   }
 });
-getRedirectResult(auth).catch(e => scrivi('⚠️ Accesso non riuscito', true));
+getRedirectResult(auth).catch(e => scrivi('Accesso non riuscito', true));
 
 btn.addEventListener('click', async () => {
   if (auth.currentUser) {
@@ -440,7 +509,7 @@ btn.addEventListener('click', async () => {
     await signInWithPopup(auth, google);
   } catch (e) {
     if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) signInWithRedirect(auth, google);
-    else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') scrivi('⚠️ Accesso non riuscito', true);
+    else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') scrivi('Accesso non riuscito', true);
   }
 });
 </script>'''
@@ -461,13 +530,10 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
     # NEWS: le case degli ultimi giorni, esclusa la prima infornata (il primo
     # controllo segnala in un colpo tutte le case già presenti sui siti)
     primo_giorno = min((v.get("trovato_il", "") for v in stato["annunci"].values()), default="")
-    da = (oggi - timedelta(days=GIORNI_NEWS - 1)).isoformat()
-    news = [g for g in disponibili if da <= _segnalata(g)[:10] and _segnalata(g)[:10] > primo_giorno]
-    altre = [g for g in disponibili if g not in news]
     medie = _medie_quartieri(disponibili)
 
     def corpo(gruppi, sezione):
-        return "".join(_scheda(g, sezione, oggi, medie, posizioni) for g in gruppi)
+        return "".join(_scheda(g, sezione, oggi, medie, posizioni, primo_giorno) for g in gruppi)
 
     try:
         agg = datetime.fromisoformat(stato.get("ultimo_controllo", "")).strftime("%d/%m/%Y alle %H:%M")
@@ -478,8 +544,8 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
 
     fb = cfg.get("firebase")
     sync = SYNC.replace("__CONFIG__", json.dumps(fb)) if fb else ""
-    pulsante_lista = ('<p class="lista"><button id="lista-btn" class="chip">👥 Accedi con Google</button> '
-                      '<span id="lista-stato" class="sotto"></span></p>') if fb else ""
+    pulsante_lista = ('<p class="lista"><span id="lista-stato"></span><button id="lista-btn">Accedi con Google</button></p>'
+                      ) if fb else ""
     pagina = f"""<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -487,44 +553,49 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Case a Bari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <style>{CSS}</style>
 </head>
 <body>
 <header>
-  <h1>🏠 Case a Bari</h1>
-  <p class="sotto">Aggiornata il {e(agg)}</p>
-  {pulsante_lista}
-  <details class="mappa"><summary>🗺️ Mappa delle case</summary><div id="mappa"></div>
-    <div class="legenda">🟢 disponibile · 🟡 preferita · 🔴 non più disponibile · cerchio tratteggiato = posizione approssimativa (centro del quartiere)</div>
+  <div class="testata">
+    <div><h1>Case a <span>Bari</span></h1><p class="sotto">Aggiornata il {e(agg)}</p></div>
+    {pulsante_lista}
+  </div>
+  <details class="mappa"><summary>{ICO_MAPPA}Mappa delle case</summary><div id="mappa"></div>
+    <div class="legenda"><span><i style="background:#0f766e"></i>Disponibile</span><span><i style="background:#f59e0b"></i>Preferita</span>
+      <span><i style="background:#dc2626"></i>Non più disponibile</span><span><i class="tratt"></i>Posizione approssimativa</span></div>
   </details>
 </header>
 <main>
   <div class="barra">
     <div class="chips"><button class="chip attivo" data-zona="tutte">Tutte</button>{chip_zone}</div>
     <select id="ordine" aria-label="Ordina">
-      <option value="recenti">Più recenti</option>
       <option value="prezzo-su">Prezzo più basso</option>
       <option value="prezzo-giu">Prezzo più alto</option>
       <option value="eurmq">€/mq più basso</option>
+      <option value="nuove">Nuove prima</option>
     </select>
   </div>
   <section id="sez-pref" class="nascosta">
-    <h2>⭐ Preferite <span>(<span id="n-pref">0</span>)</span></h2>
+    <h2>Preferite <span class="conta" id="n-pref">0</span></h2>
     <div class="griglia" id="pref"></div>
   </section>
-  <h2>🆕 NEWS <span>(ultimi {GIORNI_NEWS} giorni: <span id="n-news">{len(news)}</span>)</span></h2>
-  <div class="griglia" id="news">{corpo(news, "news")}<p class="vuoto">Nessuna casa nuova negli ultimi {GIORNI_NEWS} giorni.</p></div>
-  <h2>🟢 Disponibili <span>(<span id="n-disp">{len(altre)}</span>)</span></h2>
-  <div class="griglia" id="disp">{corpo(altre, "disp")}<p class="vuoto">Nessuna casa.</p></div>
-  <h2>🔴 Non più disponibili <span>(<span id="n-via">{len(via)}</span>, ultimi {GIORNI_NON_DISPONIBILI} giorni)</span></h2>
-  <div class="griglia" id="via">{corpo(via, "via")}<p class="vuoto">Nessuna.</p></div>
+  <h2>Case disponibili <span class="conta" id="n-disp">{len(disponibili)}</span></h2>
+  <div class="griglia" id="disp">{corpo(disponibili, "disp")}<p class="vuoto">Nessuna casa.</p></div>
+  <h2>Non più disponibili <span class="conta" id="n-via">{len(via)}</span></h2>
+  <div class="griglia" id="via">{corpo(via, "via")}<p class="vuoto">Nessuna negli ultimi {GIORNI_NON_DISPONIBILI} giorni.</p></div>
   <section id="sez-scartate" class="nascosta">
-    <h2>✕ Scartate <span>(<span id="n-scartate">0</span>)</span> <button class="mostra">mostra</button></h2>
+    <h2>Scartate <span class="conta" id="n-scartate">0</span> <button class="mostra">Mostra</button></h2>
     <div class="griglia nascosta" id="scartate"></div>
   </section>
 </main>
+<footer>Annunci raccolti da Tecnocasa, Professionecasa, RE/MAX, Gabetti, Vistocasa, Icona Casa e Immobiliare.it.</footer>
 <script>{JS}</script>{sync}
 </body>
 </html>
