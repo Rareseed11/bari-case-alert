@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+import json
 import math
 import re
 from datetime import date, datetime, timedelta
@@ -240,6 +241,8 @@ h3 { margin:0; font-size:1rem; font-weight:600; }
 .venduta .link { color:var(--tenue); border-color:var(--bordo); }
 .vuoto { color:var(--tenue); }
 .nascosta { display:none !important; }
+.lista { margin:10px 0 0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+#lista-stato.errore { color:var(--rosso); }
 #scartate .casa { opacity:.6; }
 button.mostra { font:inherit; color:var(--tenue); background:none; border:none; text-decoration:underline; cursor:pointer; padding:0; }
 """
@@ -288,21 +291,38 @@ function disponi() {
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   const c = b.closest('.casa');
+  const modifiche = [];   // [lista, id, aggiungi]: servono anche alla lista condivisa
+  const cambia = (lista, set, id, aggiungi) => {
+    if (set.has(id) === aggiungi) return;
+    aggiungi ? set.add(id) : set.delete(id);
+    modifiche.push([lista, id, aggiungi]);
+  };
   if (c && b.classList.contains('pref')) {
-    preferite.has(c.dataset.id) ? preferite.delete(c.dataset.id) : (preferite.add(c.dataset.id), scartate.delete(c.dataset.id));
+    const id = c.dataset.id, si = !preferite.has(id);
+    cambia('preferite', preferite, id, si);
+    if (si) cambia('scartate', scartate, id, false);
   } else if (c && b.classList.contains('scarta')) {
-    scartate.has(c.dataset.id) ? scartate.delete(c.dataset.id) : (scartate.add(c.dataset.id), preferite.delete(c.dataset.id));
-  } else if (b.classList.contains('chip')) {
+    const id = c.dataset.id, si = !scartate.has(id);
+    cambia('scartate', scartate, id, si);
+    if (si) cambia('preferite', preferite, id, false);
+  } else if (b.dataset.zona) {
     zona = b.dataset.zona;
-    document.querySelectorAll('.chip').forEach(x => x.classList.toggle('attivo', x === b));
+    document.querySelectorAll('.chip[data-zona]').forEach(x => x.classList.toggle('attivo', x === b));
   } else if (b.classList.contains('mostra')) {
     griglie.scartate.classList.toggle('nascosta');
     b.textContent = griglie.scartate.classList.contains('nascosta') ? 'mostra' : 'nascondi';
     return;
   } else return;
   LS.set('preferite', preferite); LS.set('scartate', scartate);
+  if (modifiche.length && window.inviaModifiche) window.inviaModifiche(modifiche);
   disponi();
 });
+// Chiamata dalla lista condivisa quando arrivano i dati dal database
+window.applicaLista = (p, s) => {
+  preferite = new Set(p || []); scartate = new Set(s || []);
+  LS.set('preferite', preferite); LS.set('scartate', scartate);
+  disponi();
+};
 document.getElementById('ordine').addEventListener('change', ev => { ordine = ev.target.value; disponi(); });
 
 // Mappa (Leaflet + OpenStreetMap)
@@ -342,6 +362,87 @@ disponi();
 """
 
 
+SYNC = r'''
+<script type="module">
+// Lista condivisa: preferite e scartate salvate su Firebase (Firestore) nel
+// documento liste/<codice>. Il codice lo sceglie chi usa la lista e resta nel
+// browser: non è scritto nella pagina.
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, serverTimestamp }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const db = getFirestore(initializeApp(__CONFIG__));
+const btn = document.getElementById('lista-btn'), stato = document.getElementById('lista-stato');
+let rif = null, stop = null;
+const scrivi = (t, errore) => { stato.textContent = t; stato.classList.toggle('errore', !!errore); };
+
+async function collega(codice) {
+  if (stop) stop();
+  rif = doc(db, 'liste', codice);
+  scrivi('Collegamento…');
+  try {
+    const d = await getDoc(rif);
+    const p = [...preferite], s = [...scartate];
+    if (!d.exists()) {
+      await setDoc(rif, { preferite: p, scartate: s, aggiornato: serverTimestamp() });
+    } else if (p.length || s.length) {
+      // le scelte già fatte su questo telefono si aggiungono alla lista
+      const agg = { aggiornato: serverTimestamp() };
+      if (p.length) agg.preferite = arrayUnion(...p);
+      if (s.length) agg.scartate = arrayUnion(...s);
+      await updateDoc(rif, agg);
+    }
+    stop = onSnapshot(rif, x => {
+      const v = x.data() || {};
+      window.applicaLista(v.preferite, v.scartate);
+      scrivi('👥 Lista condivisa attiva');
+    }, e => scrivi('⚠️ Lista condivisa non raggiungibile', true));
+    localStorage.setItem('codice-lista', codice);
+    btn.textContent = '👥 Lista condivisa ✓';
+  } catch (e) {
+    console.error(e);
+    scrivi('⚠️ Codice non valido o lista non raggiungibile', true);
+    rif = null;
+  }
+}
+
+window.inviaModifiche = async modifiche => {
+  if (!rif) return;
+  const agg = { aggiornato: serverTimestamp() };
+  for (const [lista, id, aggiungi] of modifiche) agg[lista] = aggiungi ? arrayUnion(id) : arrayRemove(id);
+  try { await updateDoc(rif, agg); } catch (e) { scrivi('⚠️ Modifica non salvata online', true); }
+};
+
+btn.addEventListener('click', async () => {
+  const attuale = localStorage.getItem('codice-lista');
+  if (attuale && rif) {
+    const scelta = prompt('Lista condivisa attiva.\n\nScrivi 1 per invitare qualcuno (copia il link con il codice)\nScrivi 2 per scollegare questo telefono', '1');
+    if (scelta === '1') {
+      const link = location.origin + location.pathname + '#lista=' + encodeURIComponent(attuale);
+      if (navigator.share) navigator.share({ title: 'Case a Bari', text: 'La nostra lista di case', url: link }).catch(() => {});
+      else { await navigator.clipboard.writeText(link); alert('Link copiato: mandalo solo a chi deve vedere la lista.'); }
+    } else if (scelta === '2') {
+      if (stop) stop(); rif = null; localStorage.removeItem('codice-lista');
+      btn.textContent = '👥 Lista condivisa'; scrivi('');
+    }
+    return;
+  }
+  const codice = (prompt('Codice della lista condivisa (almeno 12 caratteri, uguale per tutti quelli che la usano):', '') || '').trim();
+  if (!codice) return;
+  if (codice.length < 12) { alert('Il codice deve avere almeno 12 caratteri.'); return; }
+  collega(codice);
+});
+
+// collegamento automatico: da un link di invito (#lista=...) o dal codice già salvato
+const dalLink = new URLSearchParams(location.hash.slice(1)).get('lista');
+if (dalLink && dalLink.length >= 12) {
+  history.replaceState(null, '', location.pathname);   // il codice non resta nella barra degli indirizzi
+  collega(dalLink);
+} else if (localStorage.getItem('codice-lista')) {
+  collega(localStorage.getItem('codice-lista'));
+}
+</script>'''
+
+
 def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
     oggi = date.today()
     limite = (oggi - timedelta(days=GIORNI_NON_DISPONIBILI)).isoformat()
@@ -372,6 +473,10 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
     chip_zone = "".join(f'<button class="chip" data-zona="{e(normalizza(z))}">{e(z.title())}</button>'
                         for z in cfg["zone"])
 
+    fb = cfg.get("firebase")
+    sync = SYNC.replace("__CONFIG__", json.dumps(fb)) if fb else ""
+    pulsante_lista = ('<p class="lista"><button id="lista-btn" class="chip">👥 Lista condivisa</button> '
+                      '<span id="lista-stato" class="sotto"></span></p>') if fb else ""
     pagina = f"""<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -387,6 +492,7 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
 <header>
   <h1>🏠 Case a Bari</h1>
   <p class="sotto">Aggiornata il {e(agg)}</p>
+  {pulsante_lista}
   <details class="mappa"><summary>🗺️ Mappa delle case</summary><div id="mappa"></div>
     <div class="legenda">🟢 disponibile · 🟡 preferita · 🔴 non più disponibile · cerchio tratteggiato = posizione approssimativa (centro del quartiere)</div>
   </details>
@@ -415,9 +521,8 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
     <h2>✕ Scartate <span>(<span id="n-scartate">0</span>)</span> <button class="mostra">mostra</button></h2>
     <div class="griglia nascosta" id="scartate"></div>
   </section>
-  <p class="sotto" style="margin-top:24px">⭐ preferite e ✕ scartate restano salvate solo su questo dispositivo.</p>
 </main>
-<script>{JS}</script>
+<script>{JS}</script>{sync}
 </body>
 </html>
 """
