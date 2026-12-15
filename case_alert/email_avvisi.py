@@ -13,7 +13,7 @@ import os
 import re
 from datetime import datetime, timedelta
 from email.header import decode_header, make_header
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import requests
 
@@ -65,7 +65,7 @@ def _corpo_html(msg) -> str:
     return ""
 
 
-def annunci_da_html(corpo: str, sessione: requests.Session) -> list[Annuncio]:
+def annunci_da_html(corpo: str, sessione: requests.Session, domini_sconosciuti=None) -> list[Annuncio]:
     s = soup(corpo)
     trovati: dict[str, Annuncio] = {}
     for a in s.find_all("a", href=True):
@@ -75,6 +75,9 @@ def annunci_da_html(corpo: str, sessione: requests.Session) -> list[Annuncio]:
         url = href if _riconosci(href) else _risolvi_redirect(href, sessione)
         ric = _riconosci(url)
         if not ric:
+            if domini_sconosciuti is not None:
+                # per capire, dal log, se i link degli annunci non vengono riconosciuti
+                domini_sconosciuti.add(urlparse(url).netloc + "/" + urlparse(url).path.strip("/").split("/")[0])
             continue
         fonte, pid = ric
         chiave = f"{fonte}:{pid}"
@@ -124,12 +127,20 @@ def leggi_email(cfg: dict) -> list[Annuncio]:
         imap.select(c.get("cartella", "INBOX"), readonly=True)  # non segna come lette
         for mittente in c.get("mittenti", []):
             _, dati = imap.search(None, "SINCE", dal, "FROM", f'"{mittente}"')
-            for num in dati[0].split():
+            numeri = dati[0].split()
+            letti, sconosciuti = 0, set()
+            for num in numeri:
                 _, msg_dati = imap.fetch(num, "(RFC822)")
                 msg = email.message_from_bytes(msg_dati[0][1])
                 oggetto = str(make_header(decode_header(msg.get("Subject", ""))))
-                for an in annunci_da_html(_corpo_html(msg), sessione):
+                for an in annunci_da_html(_corpo_html(msg), sessione, sconosciuti):
                     an.note.append(f"dall'email: {oggetto[:80]}")
                     risultati.append(an)
+                    letti += 1
+            # solo numeri e nomi di siti: il log può essere pubblico
+            print(f"Email da {mittente} negli ultimi {c.get('giorni_da_controllare', 3)} giorni: "
+                  f"{len(numeri)}, annunci trovati: {letti}")
+            if numeri and not letti:
+                print("  link non riconosciuti:", sorted(sconosciuti)[:15])
     # stesso annuncio in più email: teniamo il primo
     return list({a.chiave: a for a in risultati}.values())
