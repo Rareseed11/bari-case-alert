@@ -55,9 +55,13 @@ details.mappa summary .ico { color:var(--accento); font-size:1.15rem; }
 .legenda { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.78rem; color:var(--tenue); padding:10px 18px 14px; }
 .legenda i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:0; }
 .legenda i.tratt { background:transparent !important; border:2px dashed var(--tenue); }
-.barra { position:sticky; top:0; z-index:500; margin:18px -18px 0; padding:10px 18px; display:flex; gap:10px; align-items:center;
+.barra { position:sticky; top:0; z-index:500; margin:18px -18px 0; padding:10px 18px; display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center;
          background:color-mix(in srgb, var(--sfondo) 78%, transparent); backdrop-filter:saturate(1.6) blur(14px);
          -webkit-backdrop-filter:saturate(1.6) blur(14px); border-bottom:1px solid var(--linea); }
+.viste { flex:1 0 100%; display:flex; padding:3px; border-radius:999px; background:var(--morbido); border:1px solid var(--linea); }
+.viste button { flex:1; font:inherit; font-size:.82rem; font-weight:600; padding:7px 6px; border:0; border-radius:999px;
+                background:transparent; color:var(--tenue); cursor:pointer; transition:background .15s, color .15s; }
+.viste button.attivo { background:var(--carta); color:var(--testo); box-shadow:0 1px 3px rgba(15,23,42,.12); }
 select { flex:1; min-width:0; font:inherit; font-size:.82rem; font-weight:500; padding:7px 30px 7px 12px; border-radius:999px; border:1px solid var(--linea);
          background:var(--carta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px;
          color:var(--testo); appearance:none; -webkit-appearance:none; }
@@ -122,8 +126,7 @@ body.connesso .nota { display:block; }
 .links { display:flex; flex-wrap:wrap; gap:6px; }
 .link { text-decoration:none; font-size:.78rem; font-weight:600; color:var(--accento); background:var(--accento-tenue); border-radius:999px; padding:5px 11px; }
 .link.via { color:var(--tenue); background:var(--morbido); text-decoration:line-through; }
-.venduta .foto img { filter:grayscale(1) brightness(.9); }
-.venduta { opacity:.8; }
+.venduta .foto img { filter:saturate(.5); }
 .venduta .link { color:var(--tenue); background:var(--morbido); }
 .vuoto { color:var(--tenue); font-size:.9rem; }
 .nascosta { display:none !important; }
@@ -136,7 +139,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
 <body>
 <header>
   <div class="testata">
-    <div><h1>Case a <span>Bari</span></h1><p class="sotto">Aggiornata il 15/12/2026 alle 15:02</p></div>
+    <div><h1>Case a <span>Bari</span></h1><p class="sotto">Aggiornata il 15/12/2026 alle 15:21</p></div>
     <p class="lista"><button id="lista-btn">Accedi con Google</button><span id="lista-stato"></span></p>
   </div>
   <details class="mappa"><summary><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mappa delle case</summary><div id="mappa"></div>
@@ -146,6 +149,9 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
 </header>
 <main>
   <div class="barra">
+    <div class="viste" role="tablist">
+      <button data-vista="tutte" class="attivo">Tutte le case</button><button data-vista="nuove">Nuove</button><button data-vista="trattativa">In trattativa</button>
+    </div>
     <select id="zona" aria-label="Quartiere"><option value="tutte">Tutti i quartieri</option><option value="poggiofranco">Poggiofranco</option><option value="picone">Picone</option><option value="japigia">Japigia</option><option value="san pasquale">San Pasquale</option><option value="mungivacca">Mungivacca</option></select>
     <select id="ordine" aria-label="Ordina">
       <option value="prezzo-su">Prezzo più basso</option>
@@ -158,6 +164,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <h2>Preferite <span class="conta" id="n-pref">0</span></h2>
     <div class="griglia" id="pref"></div>
   </section>
+  <section id="sez-disp">
   <h2>Case disponibili <span class="conta" id="n-disp">32</span></h2>
   <div class="griglia" id="disp">
 <article class="casa" id="immobiliare-131340440" data-id="immobiliare-131340440" data-sezione="disp"
@@ -992,14 +999,146 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <div class="piede"><span class="trovata">14/12</span><div class="links"><a class="link" href="https://www.vistocasa.com/it/immobile.aspx?ArticoliId=9646" target="_blank" rel="noopener">Vistocasa</a></div></div>
   </div>
 </article><p class="vuoto">Nessuna casa.</p></div>
-  <h2>In trattativa <span class="conta" id="n-via">1</span></h2>
+  </section>
+  <section id="sez-via">
+  <h2>In trattativa <span class="conta" id="n-via">6</span></h2>
   <div class="griglia" id="via">
+<article class="casa venduta" id="iconacasa-34795" data-id="iconacasa-34795" data-sezione="via"
+  data-zona="san pasquale" data-prezzo="189000" data-eurmq="1575"
+  data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento - AMPIO QUADRIVANI CON ASCENSORE IN VIA NIZZA!"
+  data-prezzo-testo="189.000 €" data-lat="41.114917" data-lon="16.876248" data-esatta="1">
+  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-nizza-bari_1j844u97r5kljhd6.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
+    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span></div>
+    <div class="azioni">
+      <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
+      <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+    </div>
+    <div class="prezzo-foto"><span class="prezzo">189.000 €</span><span class="eurmq">1.575 €/mq</span></div>
+  </div>
+  <div class="corpo">
+    <h3>Appartamento - AMPIO QUADRIVANI CON ASCENSORE IN VIA NIZZA!</h3>
+    <p class="dove"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>San Pasquale</span></p>
+    <ul class="dati"><li>120 mq</li><li>4 locali</li><li>2° PIANO</li><li>ascensore</li></ul>
+    
+    <div class="nota">
+      <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
+      <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
+        <div class="nota-tasti"><button class="nota-annulla">Annulla</button><button class="nota-salva">Salva</button></div></div>
+      <button class="nota-apri"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Aggiungi nota</span></button>
+    </div>
+    <div class="piede"><span class="trovata">14/12</span><div class="links"><a class="link" href="https://www.iconacasa.com/index.php/opportunita/property/34795-bari-san-pasquale-vendita-appartamento" target="_blank" rel="noopener">Icona Casa</a></div></div>
+  </div>
+</article>
+<article class="casa venduta" id="iconacasa-39686" data-id="iconacasa-39686" data-sezione="via"
+  data-zona="japigia" data-prezzo="215000" data-eurmq="1593"
+  data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento - QUADRILOCALE LIBERO IN VIA SUGLIA CON 2 P.AUTO E CANTINA. LAVORI "
+  data-prezzo-testo="215.000 €" data-lat="41.104199" data-lon="16.915315" data-esatta="1">
+  <div class="foto"><img src="https://www.iconacasa.com/media/com_iproperty/pictures/via-tenente-cesare-suglia-bari_s3ewl0ojqle809o7.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
+    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span></div>
+    <div class="azioni">
+      <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
+      <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+    </div>
+    <div class="prezzo-foto"><span class="prezzo">215.000 €</span><span class="eurmq">1.593 €/mq</span></div>
+  </div>
+  <div class="corpo">
+    <h3>Appartamento - QUADRILOCALE LIBERO IN VIA SUGLIA CON 2 P.AUTO E CANTINA. LAVORI ESTERNI GIA&#x27; DELIBERATI!</h3>
+    <p class="dove"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Japigia</span></p>
+    <ul class="dati"><li>135 mq</li><li>4 locali</li><li>1° PIANO</li></ul>
+    
+    <div class="nota">
+      <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
+      <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
+        <div class="nota-tasti"><button class="nota-annulla">Annulla</button><button class="nota-salva">Salva</button></div></div>
+      <button class="nota-apri"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Aggiungi nota</span></button>
+    </div>
+    <div class="piede"><span class="trovata">14/12</span><div class="links"><a class="link" href="https://www.iconacasa.com/index.php/opportunita/property/39686-bari-japigia-vendita-appartamento" target="_blank" rel="noopener">Icona Casa</a></div></div>
+  </div>
+</article>
+<article class="casa venduta" id="professionecasa-3249726" data-id="professionecasa-3249726" data-sezione="via"
+  data-zona="altro" data-prezzo="175000" data-eurmq="1944"
+  data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita  a Bari"
+  data-prezzo-testo="175.000 €" data-lat="41.115846" data-lon="16.891881" data-esatta="1">
+  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=345/cbafe986-335c-413e-9946-b65d8db7378a-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
+    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span></div>
+    <div class="azioni">
+      <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
+      <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+    </div>
+    <div class="prezzo-foto"><span class="prezzo">175.000 €</span><span class="eurmq">1.944 €/mq</span></div>
+  </div>
+  <div class="corpo">
+    <h3>Appartamento in vendita  a Bari</h3>
+    <p class="dove"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Via Messapia , 24 - Bari (BA)</span></p>
+    <ul class="dati"><li>90 mq</li><li>3 locali</li><li>piano Quinto</li><li>ascensore</li></ul>
+    
+    <div class="nota">
+      <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
+      <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
+        <div class="nota-tasti"><button class="nota-annulla">Annulla</button><button class="nota-salva">Salva</button></div></div>
+      <button class="nota-apri"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Aggiungi nota</span></button>
+    </div>
+    <div class="piede"><span class="trovata">14/12</span><div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/3249726" target="_blank" rel="noopener">Professionecasa</a></div></div>
+  </div>
+</article>
+<article class="casa venduta" id="professionecasa-3326931" data-id="professionecasa-3326931" data-sezione="via"
+  data-zona="altro" data-prezzo="198000" data-eurmq="1980"
+  data-data="2026-12-14" data-nuova="0" data-titolo="Appartamento in vendita  a Bari"
+  data-prezzo-testo="198.000 €" data-lat="41.106724" data-lon="16.903692" data-esatta="1">
+  <div class="foto"><img src="https://media.professionecasa.it/getImage.ashx?f=345/0d40a23d-4c89-47e2-b402-0c46c2f12d48-y.jpg&amp;l=2&amp;r=c&amp;x=760&amp;y=570&amp;c=ffffff" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
+    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span></div>
+    <div class="azioni">
+      <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
+      <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+    </div>
+    <div class="prezzo-foto"><span class="prezzo">198.000 €</span><span class="eurmq">1.980 €/mq</span></div>
+  </div>
+  <div class="corpo">
+    <h3>Appartamento in vendita  a Bari</h3>
+    <p class="dove"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Via Papalia , 5 - Bari (BA)</span></p>
+    <ul class="dati"><li>100 mq</li><li>3 locali</li><li>piano Quarto</li><li>ascensore</li></ul>
+    
+    <div class="nota">
+      <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
+      <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
+        <div class="nota-tasti"><button class="nota-annulla">Annulla</button><button class="nota-salva">Salva</button></div></div>
+      <button class="nota-apri"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Aggiungi nota</span></button>
+    </div>
+    <div class="piede"><span class="trovata">14/12</span><div class="links"><a class="link" href="https://www.professionecasa.it/appartamento/vendita/bari/3326931" target="_blank" rel="noopener">Professionecasa</a></div></div>
+  </div>
+</article>
+<article class="casa venduta" id="tecnocasa-61243127" data-id="tecnocasa-61243127" data-sezione="via"
+  data-zona="altro" data-prezzo="210000" data-eurmq="2100"
+  data-data="2026-12-14" data-nuova="0" data-titolo="Trilocale in vendita"
+  data-prezzo-testo="210.000 €" data-lat="41.106396" data-lon="16.872662" data-esatta="1">
+  <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacg3/estates/61243127/images/66466559/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
+    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span></div>
+    <div class="azioni">
+      <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
+      <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+    </div>
+    <div class="prezzo-foto"><span class="prezzo">210.000 €</span><span class="eurmq">2.100 €/mq</span></div>
+  </div>
+  <div class="corpo">
+    <h3>Trilocale in vendita</h3>
+    <p class="dove"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Parco Due Giugno · Bari, Via Andrea Gabrieli</span></p>
+    <ul class="dati"><li>100 mq</li><li>3 locali</li><li>piano 2 di 5</li><li>ascensore</li></ul>
+    
+    <div class="nota">
+      <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
+      <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
+        <div class="nota-tasti"><button class="nota-annulla">Annulla</button><button class="nota-salva">Salva</button></div></div>
+      <button class="nota-apri"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Aggiungi nota</span></button>
+    </div>
+    <div class="piede"><span class="trovata">14/12</span><div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61243127.html" target="_blank" rel="noopener">Tecnocasa</a></div></div>
+  </div>
+</article>
 <article class="casa venduta" id="tecnocasa-61305263" data-id="tecnocasa-61305263" data-sezione="via"
   data-zona="altro" data-prezzo="198000" data-eurmq="1980"
   data-data="2026-12-14" data-nuova="0" data-titolo="Trilocale in vendita"
   data-prezzo-testo="198.000 €" data-lat="41.106396" data-lon="16.872662" data-esatta="1">
   <div class="foto"><img src="https://cdn-media.medialabtc.it/it/agencies/bacv5/estates/61305263/images/67358014/gallery_media.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><div class="velo"></div>
-    <div class="tags"><span class="tag via">In trattativa · 15/12</span></div>
+    <div class="tags"><span class="tag via">In trattativa · dal 15/12</span></div>
     <div class="azioni">
       <button class="pref" title="Mi interessa" aria-label="Mi interessa"><svg class="ico stella" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
       <button class="scarta" title="Non mi interessa" aria-label="Non mi interessa"><svg class="ico x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="ico ripristina" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
@@ -1020,6 +1159,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
     <div class="piede"><span class="trovata">14/12</span><div class="links"><a class="link" href="https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61305263.html" target="_blank" rel="noopener">Tecnocasa</a></div></div>
   </div>
 </article><p class="vuoto">Nessuna casa in trattativa.</p></div>
+  </section>
   <section id="sez-scartate" class="nascosta">
     <h2>Scartate <span class="conta" id="n-scartate">0</span> <button class="mostra">Mostra</button></h2>
     <div class="griglia nascosta" id="scartate"></div>
@@ -1030,7 +1170,7 @@ footer { max-width:1180px; margin:40px auto 30px; padding:0 18px; color:var(--te
 const LS = { get: k => { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (_) { return new Set(); } },
              set: (k, s) => localStorage.setItem(k, JSON.stringify([...s])) };
 let preferite = LS.get('preferite'), scartate = LS.get('scartate');
-let zona = 'tutte', ordine = 'prezzo-su';
+let zona = 'tutte', ordine = 'prezzo-su', vista = 'tutte';
 const carte = [...document.querySelectorAll('.casa')];
 const griglie = { disp: document.getElementById('disp'), via: document.getElementById('via'),
                   pref: document.getElementById('pref'), scartate: document.getElementById('scartate') };
@@ -1051,7 +1191,9 @@ function disponi() {
     c.classList.toggle('preferita', preferite.has(id));
     c.classList.toggle('scartata', scartate.has(id));
     c.querySelector('.scarta').title = scartate.has(id) ? 'Rimetti tra le case' : 'Non mi interessa';
-    c.classList.toggle('nascosta', zona !== 'tutte' && c.dataset.zona !== zona);
+    c.classList.toggle('nascosta', (zona !== 'tutte' && c.dataset.zona !== zona)
+      || (vista === 'nuove' && c.dataset.nuova !== '1')
+      || (vista === 'trattativa' && c.dataset.sezione !== 'via'));
     griglie[dove].appendChild(c);
   }
   for (const [nome, g] of Object.entries(griglie)) {
@@ -1062,6 +1204,8 @@ function disponi() {
     const vuoto = g.querySelector('.vuoto');
     if (vuoto) vuoto.classList.toggle('nascosta', visibili > 0);
   }
+  document.getElementById('sez-disp').classList.toggle('nascosta', vista === 'trattativa');
+  document.getElementById('sez-via').classList.toggle('nascosta', vista === 'nuove');
   document.getElementById('sez-pref').classList.toggle('nascosta', !griglie.pref.querySelector('.casa'));
   document.getElementById('sez-scartate').classList.toggle('nascosta', !griglie.scartate.querySelector('.casa'));
   aggiornaMappa();
@@ -1097,6 +1241,11 @@ document.addEventListener('click', ev => {
     b.disabled = true;
     window.salvaNota(c.dataset.id, box.querySelector('textarea').value.trim())
       .then(ok => { b.disabled = false; if (ok) box.classList.remove('aperta'); });
+    return;
+  } else if (b.dataset.vista) {
+    vista = b.dataset.vista;
+    document.querySelectorAll('.viste button').forEach(x => x.classList.toggle('attivo', x === b));
+    disponi();
     return;
   } else if (b.classList.contains('mostra')) {
     griglie.scartate.classList.toggle('nascosta');

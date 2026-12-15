@@ -946,8 +946,30 @@
    "visto_il": "2026-12-15"
   },
   "iconacasa:34795": {
+   "assente": 0,
+   "info": {
+    "ascensore": true,
+    "fonte": "iconacasa",
+    "foto": "https://www.iconacasa.com/media/com_iproperty/pictures/via-nizza-bari_1j844u97r5kljhd6.jpg",
+    "impronta": "189k-120mq-p2",
+    "indirizzo": null,
+    "lat": 41.114917162107055,
+    "locali": 4,
+    "lon": 16.876248362107056,
+    "mq": 120,
+    "piano": "2° PIANO",
+    "piano_n": 2,
+    "prezzo": 189000,
+    "testo": "APPARTAMENTO AMPIO QUADRIVANI CON ASCENSORE IN VIA NIZZA! Proponiamo in vendita nel cuore di Bari e più precisamente in Via Nizza, quartiere San Pasquale, un quadrivani di 120 mq commerciali sito al secondo piano di uno stabile munito di ascensore. La soluzione è composta da camera da letto, due cam",
+    "titolo": "Appartamento - AMPIO QUADRIVANI CON ASCENSORE IN VIA NIZZA!",
+    "url": "https://www.iconacasa.com/index.php/opportunita/property/34795-bari-san-pasquale-vendita-appartamento",
+    "zona": "San Pasquale",
+    "zona_stimata": false
+   },
    "notificato": false,
    "prezzo": 189000,
+   "ricontrollato_il": "2026-12-15",
+   "trattativa": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -1234,8 +1256,30 @@
    "visto_il": "2026-12-15"
   },
   "iconacasa:39686": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "iconacasa",
+    "foto": "https://www.iconacasa.com/media/com_iproperty/pictures/via-tenente-cesare-suglia-bari_s3ewl0ojqle809o7.jpg",
+    "impronta": "215k-135mq-p1",
+    "indirizzo": null,
+    "lat": 41.10419902977635,
+    "locali": 4,
+    "lon": 16.915315029776327,
+    "mq": 135,
+    "piano": "1° PIANO",
+    "piano_n": 1,
+    "prezzo": 215000,
+    "testo": "APPARTAMENTO QUADRILOCALE LIBERO IN VIA SUGLIA CON 2 P.AUTO E CANTINA. LAVORI ESTERNI GIA' DELIBERATI! In una delle aree più apprezzate di Japigia, precisamente in via Tenente Cesare Suglia, proponiamo in vendita un ampio e luminoso appartamento quadrivani, situato in posizione strategica: a breve d",
+    "titolo": "Appartamento - QUADRILOCALE LIBERO IN VIA SUGLIA CON 2 P.AUTO E CANTINA. LAVORI ESTERNI GIA' DELIBERATI!",
+    "url": "https://www.iconacasa.com/index.php/opportunita/property/39686-bari-japigia-vendita-appartamento",
+    "zona": "Japigia",
+    "zona_stimata": false
+   },
    "notificato": false,
    "prezzo": 215000,
+   "ricontrollato_il": "2026-12-15",
+   "trattativa": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2161,8 +2205,30 @@
    "visto_il": "2026-12-15"
   },
   "professionecasa:3249726": {
+   "assente": 0,
+   "info": {
+    "ascensore": true,
+    "fonte": "professionecasa",
+    "foto": "https://media.professionecasa.it/getImage.ashx?f=345/cbafe986-335c-413e-9946-b65d8db7378a-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
+    "impronta": "175k-90mq-p5",
+    "indirizzo": "Via Messapia , 24 - Bari (BA)",
+    "lat": null,
+    "locali": 3,
+    "lon": null,
+    "mq": 90,
+    "piano": "Quinto",
+    "piano_n": 5,
+    "prezzo": 175000,
+    "testo": "Bari, Japigia, Via Messapia 24 \nProponiamo in vendita un'opportunità unica per chi desidera personalizzare la propria abitazione e godere di una splendida vista mare!\n\nSituato al quinto piano di sette in uno stabile recintato e con ascensore, questo appartamento di tre vani più accessori gode di una",
+    "titolo": "Appartamento in vendita  a Bari",
+    "url": "https://www.professionecasa.it/appartamento/vendita/bari/3249726",
+    "zona": null,
+    "zona_stimata": false
+   },
    "notificato": false,
    "prezzo": 175000,
+   "ricontrollato_il": "2026-12-15",
+   "trattativa": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2285,8 +2351,30 @@
    "visto_il": "2026-12-15"
   },
   "professionecasa:3326931": {
+   "assente": 0,
+   "info": {
+    "ascensore": true,
+    "fonte": "professionecasa",
+    "foto": "https://media.professionecasa.it/getImage.ashx?f=345/0d40a23d-4c89-47e2-b402-0c46c2f12d48-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
+    "impronta": "198k-100mq-p4",
+    "indirizzo": "Via Papalia , 5 - Bari (BA)",
+    "lat": null,
+    "locali": 3,
+    "lon": null,
+    "mq": 100,
+    "piano": "Quarto",
+    "piano_n": 4,
+    "prezzo": 198000,
+    "testo": "Luminoso 3 Vani con Vista Mare e Posto Auto – Complesso \"Consedil Nova\", Japigia\n\nAll’interno del complesso recintato, immerso nel verde condominiale, proponiamo in vendita un luminoso e panoramico appartamento di 3 vani con doppi accessori, situato al quarto piano su cinque (servito da ascensore).\n",
+    "titolo": "Appartamento in vendita  a Bari",
+    "url": "https://www.professionecasa.it/appartamento/vendita/bari/3326931",
+    "zona": null,
+    "zona_stimata": false
+   },
    "notificato": false,
    "prezzo": 198000,
+   "ricontrollato_il": "2026-12-15",
+   "trattativa": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -3432,8 +3520,30 @@
    "visto_il": "2026-12-15"
   },
   "tecnocasa:61243127": {
+   "assente": 0,
+   "info": {
+    "ascensore": true,
+    "fonte": "tecnocasa",
+    "foto": "https://cdn-media.medialabtc.it/it/agencies/bacg3/estates/61243127/images/66466559/gallery_media.jpeg",
+    "impronta": "210k-100mq-p2",
+    "indirizzo": "Bari, Via Andrea Gabrieli",
+    "lat": null,
+    "locali": 3,
+    "lon": null,
+    "mq": 100,
+    "piano": "2 di 5 con ascensore (piano ba",
+    "piano_n": 2,
+    "prezzo": 210000,
+    "testo": "Bari, Via Andrea Gabrieli - Parco Due Giugno",
+    "titolo": "Trilocale in vendita",
+    "url": "https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61243127.html",
+    "zona": "Parco Due Giugno",
+    "zona_stimata": false
+   },
    "notificato": false,
    "prezzo": 210000,
+   "ricontrollato_il": "2026-12-15",
+   "trattativa": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -3913,11 +4023,10 @@
     "zona": "Parco Due Giugno",
     "zona_stimata": false
    },
-   "motivo": "in trattativa",
-   "non_disponibile": "2026-12-15",
    "notificato": true,
    "prezzo": 198000,
    "ricontrollato_il": "2026-12-15",
+   "trattativa": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -3969,6 +4078,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
+  "vistocasa:10008": {
+   "notificato": false,
+   "prezzo": 225000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:10026": {
    "notificato": false,
    "prezzo": 500000,
@@ -4011,6 +4126,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
+  "vistocasa:10106": {
+   "notificato": false,
+   "prezzo": 115000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:10110": {
    "notificato": false,
    "prezzo": 275000,
@@ -4021,6 +4142,12 @@
    "notificato": false,
    "prezzo": 429000,
    "trovato_il": "2026-12-14",
+   "visto_il": "2026-12-15"
+  },
+  "vistocasa:10116": {
+   "notificato": false,
+   "prezzo": 249000,
+   "trovato_il": "2026-12-15",
    "visto_il": "2026-12-15"
   },
   "vistocasa:10119": {
@@ -4053,6 +4180,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
+  "vistocasa:10168": {
+   "notificato": false,
+   "prezzo": 65000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:10173": {
    "notificato": false,
    "prezzo": 49000,
@@ -4069,6 +4202,12 @@
    "notificato": false,
    "prezzo": 128000,
    "trovato_il": "2026-12-14",
+   "visto_il": "2026-12-15"
+  },
+  "vistocasa:10185": {
+   "notificato": false,
+   "prezzo": 55000,
+   "trovato_il": "2026-12-15",
    "visto_il": "2026-12-15"
   },
   "vistocasa:10192": {
@@ -4094,6 +4233,12 @@
    "prezzo": 80000,
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-14"
+  },
+  "vistocasa:10217": {
+   "notificato": false,
+   "prezzo": 159000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
   },
   "vistocasa:10218": {
    "notificato": false,
@@ -4159,6 +4304,12 @@
    "notificato": false,
    "prezzo": 299000,
    "trovato_il": "2026-12-14",
+   "visto_il": "2026-12-15"
+  },
+  "vistocasa:10320": {
+   "notificato": false,
+   "prezzo": 90000,
+   "trovato_il": "2026-12-15",
    "visto_il": "2026-12-15"
   },
   "vistocasa:10324": {
@@ -4227,6 +4378,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-14"
   },
+  "vistocasa:10386": {
+   "notificato": false,
+   "prezzo": 360000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:10394": {
    "notificato": false,
    "prezzo": 42000,
@@ -4251,6 +4408,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
+  "vistocasa:10410": {
+   "notificato": false,
+   "prezzo": 62000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:10413": {
    "notificato": false,
    "prezzo": 325000,
@@ -4261,6 +4424,12 @@
    "notificato": false,
    "prezzo": 470000,
    "trovato_il": "2026-12-14",
+   "visto_il": "2026-12-15"
+  },
+  "vistocasa:10425": {
+   "notificato": false,
+   "prezzo": 265000,
+   "trovato_il": "2026-12-15",
    "visto_il": "2026-12-15"
   },
   "vistocasa:10433": {
@@ -4279,6 +4448,18 @@
    "notificato": false,
    "prezzo": 290000,
    "trovato_il": "2026-12-14",
+   "visto_il": "2026-12-15"
+  },
+  "vistocasa:10438": {
+   "notificato": false,
+   "prezzo": 4500,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
+  "vistocasa:10449": {
+   "notificato": false,
+   "prezzo": 190000,
+   "trovato_il": "2026-12-15",
    "visto_il": "2026-12-15"
   },
   "vistocasa:10450": {
@@ -4411,6 +4592,12 @@
    "notificato": false,
    "prezzo": 33000,
    "trovato_il": "2026-12-14",
+   "visto_il": "2026-12-15"
+  },
+  "vistocasa:10507": {
+   "notificato": false,
+   "prezzo": 255000,
+   "trovato_il": "2026-12-15",
    "visto_il": "2026-12-15"
   },
   "vistocasa:10509": {
@@ -4582,7 +4769,7 @@
    "notificato": true,
    "prezzo": 215000,
    "trovato_il": "2026-12-14",
-   "visto_il": "2026-12-14"
+   "visto_il": "2026-12-15"
   },
   "vistocasa:10550": {
    "notificato": false,
@@ -5039,6 +5226,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
+  "vistocasa:3188": {
+   "notificato": false,
+   "prezzo": 66000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:3969": {
    "notificato": false,
    "prezzo": 180000,
@@ -5099,6 +5292,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
+  "vistocasa:8070": {
+   "notificato": false,
+   "prezzo": 150000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:8239": {
    "notificato": false,
    "prezzo": 65000,
@@ -5135,6 +5334,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
+  "vistocasa:8622": {
+   "notificato": false,
+   "prezzo": 21000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:8713": {
    "notificato": false,
    "prezzo": 120000,
@@ -5165,10 +5370,22 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
+  "vistocasa:8999": {
+   "notificato": false,
+   "prezzo": 109000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:9009": {
    "notificato": false,
    "prezzo": 57000,
    "trovato_il": "2026-12-14",
+   "visto_il": "2026-12-15"
+  },
+  "vistocasa:9023": {
+   "notificato": false,
+   "prezzo": 165000,
+   "trovato_il": "2026-12-15",
    "visto_il": "2026-12-15"
   },
   "vistocasa:9067": {
@@ -5199,6 +5416,12 @@
    "notificato": false,
    "prezzo": 29000,
    "trovato_il": "2026-12-14",
+   "visto_il": "2026-12-15"
+  },
+  "vistocasa:9134": {
+   "notificato": false,
+   "prezzo": 180000,
+   "trovato_il": "2026-12-15",
    "visto_il": "2026-12-15"
   },
   "vistocasa:9162": {
@@ -5434,6 +5657,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
+  "vistocasa:9896": {
+   "notificato": false,
+   "prezzo": 75000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:9903": {
    "notificato": false,
    "prezzo": 199000,
@@ -5500,6 +5729,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
+  "vistocasa:9997": {
+   "notificato": false,
+   "prezzo": 45000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:9998": {
    "notificato": false,
    "prezzo": 85000,
@@ -5561,5 +5796,6 @@
   "230k-114mq-p5": "tecnocasa:61231140",
   "230k-95mq-p6": "iconacasa:31986"
  },
- "ultimo_controllo": "2026-12-15T15:02:50"
+ "trattative_cercate": "2026-12-15",
+ "ultimo_controllo": "2026-12-15T15:21:40"
 }
