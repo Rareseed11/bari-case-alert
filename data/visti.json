@@ -381,7 +381,7 @@
     "piano": "Terzo",
     "piano_n": 3,
     "prezzo": 215000,
-    "testo": "Appartamento $27",
+    "testo": "Appartamento $28",
     "titolo": "Appartamento in VIA MARESCIALLO VITTORIO MAGGIORE B7, Bari",
     "url": "https://www.gabetti.it/vendita/bari/appartamento/3339470",
     "zona": "japigia",
@@ -620,7 +620,7 @@
     "piano": "Terzo",
     "piano_n": 3,
     "prezzo": 205000,
-    "testo": "Appartamento $24",
+    "testo": "Appartamento $25",
     "titolo": "Appartamento in VIALE JAPIGIA 46, Bari",
     "url": "https://www.gabetti.it/vendita/bari/appartamento/3398017",
     "zona": "",
@@ -5797,5 +5797,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-15T15:21:40"
+ "ultimo_controllo": "2026-12-15T15:52:19"
 }
