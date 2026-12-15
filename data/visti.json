@@ -2070,6 +2070,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
+  "remax:20031094-304": {
+   "notificato": false,
+   "prezzo": 270000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "remax:20031103-242": {
    "notificato": false,
    "prezzo": 169000,
@@ -3698,7 +3704,7 @@
   },
   "vistocasa:10561": {
    "notificato": false,
-   "prezzo": 170000,
+   "prezzo": 168000,
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -4573,5 +4579,5 @@
   "230k-114mq-p5": "tecnocasa:61231140",
   "230k-95mq-p6": "iconacasa:31986"
  },
- "ultimo_controllo": "2026-12-15T09:02:45"
+ "ultimo_controllo": "2026-12-15T10:03:16"
 }
