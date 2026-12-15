@@ -620,7 +620,7 @@
     "piano": "Terzo",
     "piano_n": 3,
     "prezzo": 205000,
-    "testo": "Appartamento $25",
+    "testo": "Appartamento $26",
     "titolo": "Appartamento in VIALE JAPIGIA 46, Bari",
     "url": "https://www.gabetti.it/vendita/bari/appartamento/3398017",
     "zona": "",
@@ -3279,6 +3279,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
+  "tecnocasa:61118310": {
+   "notificato": false,
+   "prezzo": 150000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "tecnocasa:61129668": {
    "notificato": false,
    "prezzo": 68000,
@@ -5524,6 +5530,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-14"
   },
+  "vistocasa:9583": {
+   "notificato": false,
+   "prezzo": 180000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:9600": {
    "notificato": false,
    "prezzo": 155000,
@@ -5825,5 +5837,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-15T17:11:57"
+ "ultimo_controllo": "2026-12-15T18:02:43"
 }
