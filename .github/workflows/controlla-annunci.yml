@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "case-alert-bot"
           git config user.email "case-alert-bot@users.noreply.github.com"
-          git add data/visti.json docs/index.html
+          git add data/visti.json data/coordinate.json docs/index.html
           git diff --cached --quiet || git commit -m "Aggiorna annunci visti"
           git pull --rebase origin main
           git push

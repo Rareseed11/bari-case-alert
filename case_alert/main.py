@@ -24,6 +24,7 @@ from .filtri import filtri_base, filtri_piano, impronta
 from .fonti import FONTI, non_disponibile
 from .ocr import foto_non_disponibile
 from .notifica import formatta, invia_telegram
+from .mappa import Posizioni
 from .pagina import scrivi_pagina
 
 RADICE = Path(__file__).resolve().parent.parent
@@ -158,7 +159,23 @@ def info_annuncio(a: Annuncio) -> dict:
     return {"fonte": a.fonte, "url": a.url, "titolo": a.titolo, "zona": a.zona,
             "zona_stimata": a.zona_stimata, "indirizzo": a.indirizzo, "prezzo": a.prezzo,
             "mq": a.mq, "locali": a.locali, "piano": a.piano_testo, "ascensore": a.ascensore,
-            "foto": a.foto, "impronta": impronta(a), "piano_n": a.piano, "testo": a.testo[:300]}
+            "foto": a.foto, "impronta": impronta(a), "piano_n": a.piano, "testo": a.testo[:300],
+            "lat": a.lat, "lon": a.lon}
+
+
+def unisci_info(vecchie: dict, nuove: dict) -> dict:
+    """Dati aggiornati dall'elenco del sito, senza perdere quelli letti nella
+    scheda (piano, ascensore...) che nell'elenco non ci sono."""
+    return {k: (vecchie.get(k) if nuove.get(k) in (None, "") else nuove[k])
+            for k in set(vecchie) | set(nuove)}
+
+
+def completa_dettagli(a: Annuncio, sessione):
+    """Legge piano e ascensore dalla scheda dell'annuncio."""
+    try:
+        leggi_dettaglio_generico(a, scarica(sessione, a.url).text)
+    except Exception as e:
+        print(f"Scheda non letta ({a.url}): {e}")
 
 
 def ancora_disponibile(a: Annuncio, cfg, sessione) -> str:
@@ -191,10 +208,15 @@ def controlla_case_segnalate(stato, presenti: dict[str, Annuncio], errori, cfg, 
         motivo = ""
         if a is not None:
             v["assente"] = 0
-            v["info"] = info_annuncio(a)
+            vecchie = v.get("info") or {}
+            # prezzo di quando è stata segnalata: per mostrare i ribassi
+            v.setdefault("prezzo_iniziale", vecchie.get("prezzo") or v.get("prezzo"))
             if v.get("ricontrollato_il") != oggi:
                 v["ricontrollato_il"] = oggi
+                if not (vecchie.get("piano") or a.piano_testo) or a.ascensore is None and vecchie.get("ascensore") is None:
+                    completa_dettagli(a, sessione)
                 motivo = ancora_disponibile(a, cfg, sessione)
+            v["info"] = unisci_info(vecchie, info_annuncio(a))
         else:
             v["assente"] = v.get("assente", 0) + 1
             if v["assente"] >= ASSENZE_PER_AVVISO:
@@ -276,7 +298,9 @@ def esegui(modo: str):
             for g in gruppo:  # serve per la pagina web
                 v = stato["annunci"].get(g.chiave)
                 if v is not None:
-                    v.update(info=info_annuncio(g), ricontrollato_il=oggi, assente=0)
+                    v.setdefault("prezzo_iniziale", g.prezzo)
+                    v.update(info=unisci_info(v.get("info") or {}, info_annuncio(g)),
+                             ricontrollato_il=oggi, assente=0)
                     v.setdefault("segnalata", datetime.now().isoformat(timespec="minutes"))
                     v.pop("non_disponibile", None)
                     v.pop("motivo", None)
@@ -298,7 +322,9 @@ def esegui(modo: str):
         stato["ultimo_controllo"] = datetime.now().isoformat(timespec="seconds")
         salva_stato(stato)
     if modo == "normale":
-        scrivi_pagina(stato, cfg, RADICE / "docs" / "index.html")
+        posizioni = Posizioni(RADICE / "data" / "coordinate.json")
+        scrivi_pagina(stato, cfg, RADICE / "docs" / "index.html", posizioni)
+        posizioni.salva()
     if primo_avvio and modo == "normale":
         print("Primo avvio: tutti gli annunci attuali sono stati notificati e memorizzati.")
 
