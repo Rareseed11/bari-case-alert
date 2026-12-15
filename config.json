@@ -13,6 +13,15 @@
   "leggi_scritte_sulla_foto": true,
   "parole_escluse": ["nuda propriet", "usufrutto", "asta giudiziaria", "all'asta", "vendita giudiziaria", "base d'asta", "offerta minima", "box auto in vendita", "locale commerciale"],
   "siti_attivi": ["tecnocasa", "professionecasa", "remax", "gabetti", "vistocasa", "iconacasa", "email"],
+  "_nota_firebase": "Configurazione web di Firebase per la lista condivisa delle preferite (non è una password: è pubblica per natura).",
+  "firebase": {
+    "apiKey": "AIzaSyBuK4fi_Flt5vYWPZMILuZRf42qhFlKT_I",
+    "authDomain": "case-bari.firebaseapp.com",
+    "projectId": "case-bari",
+    "storageBucket": "case-bari.firebasestorage.app",
+    "messagingSenderId": "575137195907",
+    "appId": "1:575137195907:web:36ed0749a54026d7e4f8b6"
+  },
   "email": {
     "server_imap": "imap.gmail.com",
     "cartella": "INBOX",
