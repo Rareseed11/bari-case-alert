@@ -33,6 +33,7 @@ ICO_STELLA = _icona('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2
 ICO_X = _icona('<path d="M6 6l12 12M18 6L6 18"/>', "x")
 ICO_RIPRISTINA = _icona('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/>', "ripristina")
 ICO_MATITA = _icona('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')
+OPZ_PIANI = "".join(f'<option value="{n}">{n}°</option>' for n in range(1, 16))
 ICO_PIN = _icona('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')
 ICO_GIU = _icona('<path d="M12 5v14M6 13l6 6 6-6"/>')
 ICO_SU = _icona('<path d="M12 19V5M6 11l6-6 6 6"/>')
@@ -153,12 +154,13 @@ def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni, primo_gior
         segnali.append(f'<span class="segnale buono">{ICO_STELLINA}Prezzo buono · €/mq −{sconto}% rispetto a {e(q.title())}</span>')
     mancanti = [x for x, manca in [("piano", not i.get("piano")), ("ascensore", i.get("ascensore") is None)] if manca]
     if disponibile and mancanti:
-        segnali.append(f'<span class="segnale verifica">{ICO_ATTENZIONE}Da verificare: {" e ".join(mancanti)}</span>')
+        segnali.append(f'<span class="segnale verifica">{ICO_ATTENZIONE}Da verificare: <b>{" e ".join(mancanti)}</b></span>')
 
     dati = [x for x in [f'{i["mq"]} mq' if i.get("mq") else "",
-                        f'{i["locali"]} locali' if i.get("locali") else "",
-                        _piano(i.get("piano") or ""),
-                        {True: "ascensore", False: "senza ascensore", None: ""}[i.get("ascensore")]] if x]
+                        f'{i["locali"]} locali' if i.get("locali") else ""] if x]
+    # piano e ascensore si possono correggere dal sito (lista condivisa)
+    piano_txt = _piano(i.get("piano") or "")
+    asc_txt = {True: "ascensore", False: "senza ascensore", None: ""}[i.get("ascensore")]
     zona = (i.get("zona") or "").title() + (" (stimata)" if i.get("zona_stimata") and i.get("zona") else "")
     dove = " · ".join(x for x in [zona, i.get("indirizzo", "")] if x)
 
@@ -183,7 +185,9 @@ def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni, primo_gior
     attr_pos = (f' data-lat="{pos[0]:.6f}" data-lon="{pos[1]:.6f}" data-esatta="{1 if pos[2] else 0}"'
                 if pos else "")
     foto_html = foto or f'<div class="senza-foto">{ICO_CASA}</div>'
-    dati_html = "".join(f"<li>{e(x)}</li>" for x in dati)
+    dati_html = "".join(f"<li>{e(x)}</li>" for x in dati) + "".join(
+        f'<li class="{cls}" data-orig="{e(t)}"{"" if t else " hidden"}>{e(t)}</li>'
+        for cls, t in [("d-piano", piano_txt), ("d-asc", asc_txt)])
     return f"""
 <article class="casa{'' if disponibile else ' venduta'}" id="{id_casa}" data-id="{id_casa}" data-sezione="{sezione}"
   data-zona="{e(q or 'altro')}" data-prezzo="{i.get('prezzo') or 0}" data-eurmq="{round(m) if m else 0}"
@@ -207,7 +211,13 @@ def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni, primo_gior
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
         <p class="nota-errore"></p>
         <div class="nota-tasti"><button class="nota-annulla">Annulla</button><button class="nota-salva">Salva</button></div></div>
-      <button class="nota-apri">{ICO_MATITA}<span>Aggiungi nota</span></button>
+      <div class="dati-modifica">
+        <label>Piano <select class="c-piano"><option value="">non so</option><option value="0">terra</option>{OPZ_PIANI}</select></label>
+        <label>Ascensore <select class="c-asc"><option value="">non so</option><option value="si">sì</option><option value="no">no</option></select></label>
+        <p class="nota-errore"></p>
+        <div class="nota-tasti"><button class="dati-annulla">Annulla</button><button class="dati-salva nota-salva">Salva</button></div>
+      </div>
+      <div class="nota-bottoni"><button class="nota-apri">{ICO_MATITA}<span>Aggiungi nota</span></button><button class="dati-apri">{ICO_MATITA}<span>Correggi piano/ascensore</span></button></div>
     </div>
     <div class="piede"><span class="trovata">{_quando(segnalata)}</span><div class="links">{''.join(link)}</div></div>
   </div>
@@ -314,7 +324,15 @@ body.connesso .nota { display:block; }
 .nota-autore { display:block; margin-top:4px; font-size:.75rem; color:var(--tenue); }
 .nota-modifica { display:none; }
 .nota.aperta .nota-modifica { display:block; }
-.nota.aperta .nota-apri, .nota.aperta .nota-vista { display:none; }
+.nota.aperta .nota-bottoni, .nota.aperta .nota-vista, .nota.correggi .nota-bottoni { display:none; }
+.nota-bottoni { display:flex; flex-wrap:wrap; gap:8px; }
+.dati-modifica { display:none; background:var(--morbido); border-radius:12px; padding:10px 12px; }
+.nota.correggi .dati-modifica { display:block; }
+.dati-modifica label { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:.88rem; font-weight:500; padding:4px 0; }
+.dati-modifica select { flex:none; width:auto; min-width:110px; font-size:16px; }
+.dati li.corretto { background:var(--accento-tenue); color:var(--accento); }
+[hidden] { display:none !important; }
+.segnali:not(:has(.segnale:not([hidden]))) { display:none; }
 .nota textarea { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:10px 12px; border-radius:12px;
                  border:1px solid var(--linea); background:var(--carta); color:var(--testo); resize:vertical; }
 .nota-errore { margin:6px 0 0; font-size:.8rem; color:var(--rosso); }
@@ -323,8 +341,8 @@ body.connesso .nota { display:block; }
 .nota button { font:inherit; font-size:.82rem; font-weight:600; border-radius:999px; padding:7px 14px; cursor:pointer;
                border:1px solid var(--linea); background:var(--carta); color:var(--testo); }
 .nota .nota-salva { background:var(--accento); border-color:var(--accento); color:#fff; }
-.nota .nota-apri { display:inline-flex; align-items:center; gap:6px; color:var(--accento); }
-.nota-apri svg { width:15px; height:15px; }
+.nota .nota-apri, .nota .dati-apri { display:inline-flex; align-items:center; gap:6px; color:var(--accento); }
+.nota-apri svg, .dati-apri svg { width:15px; height:15px; }
 .segnale.verifica { color:var(--ambra); background:var(--ambra-tenue); font-weight:500; }
 .piede { margin-top:auto; padding-top:10px; border-top:1px solid var(--linea); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
 .trovata { font-size:.75rem; color:var(--tenue); }
@@ -409,6 +427,26 @@ document.addEventListener('click', ev => {
     box.querySelector('.nota-errore').textContent = '';
     box.classList.add('aperta'); ta.focus();
     return;
+  } else if (c && b.classList.contains('dati-apri')) {
+    const box = c.querySelector('.nota'), d = dati[c.dataset.id] || {};
+    box.querySelector('.c-piano').value = d.piano ?? '';
+    box.querySelector('.c-asc').value = d.ascensore ?? '';
+    box.querySelector('.dati-modifica .nota-errore').textContent = '';
+    box.classList.add('correggi');
+    return;
+  } else if (c && b.classList.contains('dati-annulla')) {
+    c.querySelector('.nota').classList.remove('correggi');
+    return;
+  } else if (c && b.classList.contains('dati-salva')) {
+    const box = c.querySelector('.nota'), errore = box.querySelector('.dati-modifica .nota-errore');
+    b.disabled = true; errore.textContent = '';
+    window.salvaDati(c.dataset.id, box.querySelector('.c-piano').value, box.querySelector('.c-asc').value)
+      .then(esito => {
+        b.disabled = false;
+        if (esito === true) box.classList.remove('correggi');
+        else errore.textContent = esito;
+      });
+    return;
   } else if (c && b.classList.contains('nota-annulla')) {
     c.querySelector('.nota').classList.remove('aperta');
     return;
@@ -446,6 +484,30 @@ window.applicaNote = x => {
     box.querySelector('.nota-testo').textContent = n ? n.t : '';
     box.querySelector('.nota-autore').textContent = n ? [n.da, n.il ? new Date(n.il).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }) : ''].filter(Boolean).join(' · ') : '';
     box.querySelector('.nota-apri span').textContent = n ? 'Modifica nota' : 'Aggiungi nota';
+  }
+};
+// Piano e ascensore corretti a mano da chi è nella lista condivisa: tolgono
+// l'avviso "Da verificare"
+let dati = {};
+window.applicaDati = x => {
+  dati = x || {};
+  for (const c of carte) {
+    const d = dati[c.dataset.id] || {}, chi = d.da ? 'Inserito da ' + d.da : '';
+    const metti = (li, testo) => {
+      li.classList.toggle('corretto', !!testo);
+      li.title = testo ? chi : '';
+      li.textContent = testo || li.dataset.orig;
+      li.hidden = !li.textContent;
+    };
+    const lp = c.querySelector('.d-piano'), la = c.querySelector('.d-asc');
+    metti(lp, d.piano === '0' ? 'piano terra' : d.piano ? d.piano + '° piano' : '');
+    metti(la, d.ascensore === 'si' ? 'ascensore' : d.ascensore === 'no' ? 'senza ascensore' : '');
+    const v = c.querySelector('.segnale.verifica');
+    if (v) {
+      const manca = [lp.hidden && 'piano', la.hidden && 'ascensore'].filter(Boolean);
+      v.hidden = !manca.length;
+      v.querySelector('b').textContent = manca.join(' e ');
+    }
   }
 };
 // Chiamata dalla lista condivisa quando arrivano i dati dal database
@@ -530,6 +592,7 @@ async function collega(utente) {
       const v = x.data() || {};
       window.applicaLista(v.preferite, v.scartate);
       window.applicaNote(v.note);
+      window.applicaDati(v.dati);
       document.body.classList.add('connesso');
       scrivi('Lista condivisa attiva'); stato.classList.add('ok');
     }, () => { document.body.classList.remove('connesso'); scrivi('Lista condivisa non raggiungibile', true); });
@@ -544,6 +607,23 @@ async function collega(utente) {
 }
 
 // Salva (o cancella, se il testo è vuoto) la nota di una casa
+// Salva piano e ascensore corretti a mano ('' = non so)
+window.salvaDati = async (id, piano, ascensore) => {
+  const u = auth.currentUser;
+  if (!attiva || !u) return 'Non salvato: devi prima entrare con Google';
+  const valore = piano || ascensore
+    ? { piano, ascensore, da: (u.displayName || u.email).split(' ')[0], il: Date.now() } : deleteField();
+  try {
+    await updateDoc(rif, new FieldPath('dati', id), valore, 'aggiornato', serverTimestamp());
+    return true;
+  } catch (e) {
+    console.error(e);
+    return e.code === 'permission-denied'
+      ? 'Non salvato: le regole di Firebase non lo permettono ancora (vanno aggiornate)'
+      : 'Non salvato: controlla la connessione e riprova';
+  }
+};
+
 window.salvaNota = async (id, testo) => {
   const u = auth.currentUser;
   if (!attiva || !u) return 'Non salvata: devi prima entrare con Google';
@@ -571,6 +651,7 @@ onAuthStateChanged(auth, utente => {
   attiva = false;
   document.body.classList.remove('connesso');
   window.applicaNote({});
+  window.applicaDati({});
   if (utente) {
     btn.textContent = (utente.displayName || utente.email).split(' ')[0] + ' · Esci';
     collega(utente);
