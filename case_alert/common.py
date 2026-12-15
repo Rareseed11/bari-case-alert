@@ -40,6 +40,7 @@ class Annuncio:
     zona_stimata: bool = False  # True se la zona è dedotta dalle coordinate
     foto: str = ""            # URL della prima foto (per leggere "VENDUTO" ecc.)
     dettaglio_letto: bool = False
+    trattativa: bool = False  # il sito la segna "in trattativa" (le vendute si scartano)
     note: list = field(default_factory=list)
 
     @property

@@ -21,7 +21,7 @@ from pathlib import Path
 from .common import Annuncio, leggi_dettaglio_generico, nuova_sessione, scarica, soup
 from .email_avvisi import leggi_email
 from .filtri import filtri_base, filtri_piano, impronta, parola_esclusa
-from .fonti import FONTI, non_disponibile
+from .fonti import FONTI, stato_vendita
 from .ocr import foto_non_disponibile
 from .notifica import formatta, invia_telegram
 from .mappa import Posizioni
@@ -110,6 +110,7 @@ def valuta(a: Annuncio, cfg, sessione) -> tuple[bool, str]:
     ok, motivo = filtri_base(a, cfg)
     if not ok:
         return ok, motivo
+    trattativa = a.trattativa
     if not a.dettaglio_letto:
         # la scheda si legge sempre: piano, ascensore, stato e la descrizione
         # completa (es. "nuda proprietà", "immobile all'asta")
@@ -121,8 +122,11 @@ def valuta(a: Annuncio, cfg, sessione) -> tuple[bool, str]:
         parola = parola_esclusa(soup(html).get_text(" ", strip=True), cfg)
         if parola:
             return False, f"descrizione con '{parola}'"
-        if a.fonte in FONTI_STATO_IN_SCHEDA and scheda_non_disponibile(html):
-            return False, "venduto o in trattativa"
+        if a.fonte in FONTI_STATO_IN_SCHEDA:
+            stato_scheda = scheda_stato(html)
+            if stato_scheda == "venduta":
+                return False, "venduta"
+            trattativa = trattativa or stato_scheda == "trattativa"
         leggi_dettaglio_generico(a, html)
         if a.piano is None and a.fonte in FONTI_PIANO_IN_SCHEDA:
             # questi siti indicano sempre il piano: se manca, la pagina non è
@@ -132,20 +136,34 @@ def valuta(a: Annuncio, cfg, sessione) -> tuple[bool, str]:
     ok, motivo = filtri_piano(a, cfg, finale=True)
     if not ok:
         return ok, motivo
+    # Le case in trattativa non si scartano: vanno nella sezione "In
+    # trattativa" del sito (senza messaggio Telegram) e si ricontrollano ogni
+    # giorno. Le vendute invece si scartano.
+    if trattativa:
+        return "trattativa", "in trattativa"
     # Ultimo controllo, solo per chi ha superato tutti i filtri: la scritta
     # "VENDUTO" / "IN TRATTATIVA" sulla prima foto.
     scritta = scritta_sulla_foto(a, cfg, sessione)
     if scritta:
-        print(f"Scritta '{scritta}' sulla foto: scarto {a.url}")
-        return False, f"foto con scritta {scritta}"
+        if scritta_venduta(scritta):
+            print(f"Scritta '{scritta}' sulla foto: scarto {a.url}")
+            return False, f"foto con scritta {scritta}"
+        print(f"Scritta '{scritta}' sulla foto: in trattativa {a.url}")
+        return "trattativa", "in trattativa"
     return True, ""
 
 
-def scheda_non_disponibile(html: str) -> bool:
+def scritta_venduta(scritta: str) -> bool:
+    """La scritta letta sulla foto indica una casa venduta (non in trattativa)."""
+    return "ND" in scritta or "AGGIUDIC" in scritta
+
+
+def scheda_stato(html: str) -> str:
     """Professionecasa: una foto della galleria dell'annuncio (di solito la
-    prima) si chiama "TRATTATIVA IN CORSO.png", "VENDUTO.jpg"..."""
+    prima) si chiama "TRATTATIVA IN CORSO.png", "VENDUTO.jpg"...
+    Restituisce 'venduta', 'trattativa' o ''."""
     galleria = soup(html).select_one(".owl-carousel-lista-immobili")
-    return any(non_disponibile(foto.get("alt")) for foto in (galleria.find_all("img") if galleria else []))
+    return stato_vendita(*(foto.get("alt") for foto in (galleria.find_all("img") if galleria else [])))
 
 
 def scritta_sulla_foto(a: Annuncio, cfg, sessione) -> str:
@@ -185,11 +203,13 @@ def leggi_scheda(a: Annuncio, sessione) -> str:
 def ancora_disponibile(a: Annuncio, cfg, sessione, html: str = "") -> str:
     """Ricontrolla una casa già segnalata e ancora sul sito. Restituisce il
     motivo se ora risulta venduta o in trattativa, altrimenti stringa vuota."""
-    if a.fonte in FONTI_STATO_IN_SCHEDA and html and scheda_non_disponibile(html):
-        return "il sito la segna come venduta o in trattativa"
+    if a.fonte in FONTI_STATO_IN_SCHEDA and html:
+        stato_scheda = scheda_stato(html)
+        if stato_scheda:
+            return "venduta" if stato_scheda == "venduta" else "in trattativa"
     scritta = scritta_sulla_foto(a, cfg, sessione)
     if scritta:
-        return "venduta" if "ND" in scritta else "in trattativa"
+        return "venduta" if scritta_venduta(scritta) else "in trattativa"
     return ""
 
 
@@ -197,15 +217,19 @@ def controlla_case_segnalate(stato, presenti: dict[str, Annuncio], errori, cfg, 
     """Segna come non più disponibili le case già segnalate che sono sparite
     dal sito per qualche controllo di fila, o sulla cui foto è comparsa la
     scritta VENDUTO / TRATTATIVA (ricontrollata una volta al giorno).
-    Compaiono poi nella pagina web, nella sezione "Non più disponibili"."""
+    Quelle in trattativa passano nella sezione "In trattativa" del sito; le
+    altre spariscono dalla pagina."""
     for chiave, v in stato["annunci"].items():
         fonte = chiave.split(":")[0]
-        if not v.get("notificato") or v.get("non_disponibile") or fonte in FONTI_EMAIL:
+        if not (v.get("notificato") or v.get("trattativa")) or v.get("non_disponibile") or fonte in FONTI_EMAIL:
             continue
         if fonte not in cfg["siti_attivi"] or fonte in errori:
             continue  # il sito oggi non ha risposto: non possiamo dire nulla
         a = presenti.get(chiave)
         motivo = ""
+        if a is not None and v.get("trattativa"):
+            v["assente"] = 0
+            continue  # le case in trattativa si ricontrollano in esegui()
         if a is not None:
             v["assente"] = 0
             vecchie = v.get("info") or {}
@@ -236,10 +260,21 @@ def controlla_case_segnalate(stato, presenti: dict[str, Annuncio], errori, cfg, 
             v["assente"] = v.get("assente", 0) + 1
             if v["assente"] >= ASSENZE_PER_AVVISO:
                 motivo = "tolta dal sito"
-        if motivo:
+        if motivo == "in trattativa":
+            print(f"In trattativa: {chiave}")
+            v["trattativa"] = oggi
+        elif motivo:
             print(f"Non più disponibile ({motivo}): {chiave}")
             v["non_disponibile"] = oggi
             v["motivo"] = motivo
+            v.pop("trattativa", None)
+
+
+def segna_trattativa(v: dict, a: Annuncio, oggi: str):
+    v.update(prezzo=a.prezzo, trattativa=v.get("trattativa") or oggi, ricontrollato_il=oggi, assente=0,
+             info=unisci_info(v.get("info") or {}, info_annuncio(a)))
+    v.pop("non_disponibile", None)
+    v.pop("motivo", None)
 
 
 def esegui(modo: str):
@@ -249,17 +284,52 @@ def esegui(modo: str):
     if primo_avvio:
         stato = {"annunci": {}, "impronte": {}, "errori_consecutivi": {}}
     oggi = date.today().isoformat()
+    # prima le case in trattativa finivano tra le "non più disponibili"
+    for v in stato["annunci"].values():
+        if v.get("non_disponibile") and v.get("motivo") == "in trattativa":
+            v["trattativa"] = v.pop("non_disponibile")
+            v.pop("motivo")
+    # una volta sola: cerca le case in trattativa tra quelle già scartate
+    cerca_trattative = modo == "normale" and not primo_avvio and not stato.get("trattative_cercate")
 
     annunci, errori = raccogli(cfg)
     sessione = nuova_sessione()
 
     da_notificare: list[Annuncio] = []
+    trattative = 0
     for a in annunci:
         prec = stato["annunci"].get(a.chiave)
         if modo != "prova" and prec is not None:
-            ribasso = prec.get("prezzo") and a.prezzo and a.prezzo < prec["prezzo"]
             prec["visto_il"] = oggi
+            if prec.get("trattativa"):
+                # una volta al giorno: è ancora in trattativa, venduta o di nuovo libera?
+                if prec.get("ricontrollato_il") == oggi:
+                    continue
+                ok, motivo = valuta(a, cfg, sessione)
+                if ok is None:
+                    continue  # scheda non letta: si riprova al prossimo controllo
+                if ok == "trattativa":
+                    segna_trattativa(prec, a, oggi)
+                    continue
+                prec.pop("trattativa")
+                prec["ricontrollato_il"] = oggi
+                if ok:
+                    print(f"Non più in trattativa: {a.chiave}")
+                    prec.update(notificato=True, prezzo=a.prezzo)
+                    a.note.append("✅ non è più in trattativa")
+                    da_notificare.append(a)
+                else:
+                    print(f"Tolta dalle case in trattativa ({motivo}): {a.chiave}")
+                    prec.update(non_disponibile=oggi, motivo=motivo)
+                continue
+            ribasso = prec.get("prezzo") and a.prezzo and a.prezzo < prec["prezzo"]
             if not ribasso:
+                if cerca_trattative and not prec.get("notificato") and not prec.get("non_disponibile") \
+                        and a.fonte not in FONTI_EMAIL:
+                    ok, _ = valuta(a, cfg, sessione)
+                    if ok == "trattativa":
+                        segna_trattativa(prec, a, oggi)
+                        trattative += 1
                 continue
             # prezzo sceso: lo rivalutiamo, potrebbe ora rientrare nel budget
             a.note.append(f"📉 prezzo ribassato da {prec['prezzo']:,} €".replace(",", "."))
@@ -280,8 +350,11 @@ def esegui(modo: str):
             stato.get("riprova", {}).pop(a.chiave, None)
         stato["annunci"][a.chiave] = {"prezzo": a.prezzo, "visto_il": oggi,
                                       "trovato_il": (prec or {}).get("trovato_il", oggi),
-                                      "notificato": bool(ok)}
-        if ok:
+                                      "notificato": ok is True}
+        if ok == "trattativa":
+            segna_trattativa(stato["annunci"][a.chiave], a, oggi)
+            trattative += 1
+        elif ok:
             da_notificare.append(a)
 
     # Deduplica: stesso immobile su più siti => un solo messaggio
@@ -303,7 +376,7 @@ def esegui(modo: str):
             continue
         stato["impronte"][fp] = gruppo[0].chiave
         testo = formatta(gruppo)
-        note = [n for g in gruppo for n in g.note if n.startswith("📉")]
+        note = [n for g in gruppo for n in g.note if n.startswith(("📉", "✅"))]
         if note:
             testo = note[0] + "\n" + testo
         if modo == "prova":
@@ -319,6 +392,7 @@ def esegui(modo: str):
                     v.setdefault("segnalata", datetime.now().isoformat(timespec="minutes"))
                     v.pop("non_disponibile", None)
                     v.pop("motivo", None)
+                    v.pop("trattativa", None)
         inviati += 1
 
     if modo == "normale" and not primo_avvio:
@@ -332,7 +406,10 @@ def esegui(modo: str):
         if n == 3 and modo == "normale":
             invia_telegram(f"⚠️ <b>{nome}</b> non funziona da 3 controlli: {errori[nome]}")
 
-    print(f"\n{len(annunci)} annunci letti, {inviati} da notificare. Errori: {errori or 'nessuno'}")
+    print(f"\n{len(annunci)} annunci letti, {inviati} da notificare, {trattative} nuove in trattativa. "
+          f"Errori: {errori or 'nessuno'}")
+    if cerca_trattative:
+        stato["trattative_cercate"] = oggi
     if modo != "prova":
         stato["ultimo_controllo"] = datetime.now().isoformat(timespec="seconds")
         salva_stato(stato)

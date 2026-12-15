@@ -24,8 +24,15 @@ NON_DISPONIBILE = re.compile(
 )
 
 
-def non_disponibile(*testi) -> bool:
-    return any(t and NON_DISPONIBILE.search(t) for t in testi)
+VENDUTA = re.compile(r"vendut|aggiudicat", re.I)
+
+
+def stato_vendita(*testi) -> str:
+    """'venduta', 'trattativa' o '' (disponibile), dalle scritte dell'agenzia."""
+    t = " ".join(x for x in testi if x)
+    if not NON_DISPONIBILE.search(t):
+        return ""
+    return "venduta" if VENDUTA.search(t) else "trattativa"
 
 
 def ripara_codifica(t: str) -> str:
@@ -101,7 +108,8 @@ def leggi_professionecasa(sessione, cfg):
             # La prima foto porta la scritta "TRATTATIVA IN CORSO", "VENDUTO"...
             # anche nel nome del file (attributo alt).
             foto = it.find("img")
-            if foto and non_disponibile(foto.get("alt"), foto.get("data-src"), foto.get("src")):
+            stato = stato_vendita(foto.get("alt"), foto.get("data-src"), foto.get("src")) if foto else ""
+            if stato == "venduta":
                 continue
             car = {li.get("class", [""])[0]: li.get_text(" ", strip=True) for li in it.select(".caratteristiche-immobile li")}
             p = it.select_one("p")
@@ -114,6 +122,7 @@ def leggi_professionecasa(sessione, cfg):
                 mq=numero(car.get("superficie")), locali=numero(car.get("locali")),
                 testo=p.get_text(" ", strip=True) if p else "",
                 foto=(foto.get("data-src") or foto.get("src") or "") if foto else "",
+                trattativa=stato == "trattativa",
             ))
         if len(schede) < 12:  # ultima pagina (12 annunci per pagina)
             break
@@ -266,17 +275,14 @@ def leggi_vistocasa(sessione, cfg):
     # La mappa della prima pagina elenca tutti gli immobili con la prima foto:
     # quelli venduti o in trattativa hanno la scritta nella foto e nel nome del
     # file (es. "VENDUTO X SITO WEB.jpg", "IN TRATTATIVA ....jpg").
-    non_disponibili = {
-        m.get("id") for m in s.find_all("marker")
-        if non_disponibile(m.get("img_small"))
-    }
+    stati = {m.get("id"): stato_vendita(m.get("img_small")) for m in s.find_all("marker")}
     for pagina in range(1, MAX_PAGINE + 1):
         for a in s.select('a[href^="immobile.aspx?ArticoliId="]'):
             pid = a["href"].split("=")[1]
             if pid in visti:
                 continue
             visti.add(pid)
-            if pid in non_disponibili:
+            if stati.get(pid) == "venduta":
                 continue
             box = a
             while box.parent and len({x["href"] for x in box.parent.select('a[href^="immobile.aspx"]')}) == 1:
@@ -288,7 +294,8 @@ def leggi_vistocasa(sessione, cfg):
             # etichetta "In Trattativa" sulla scheda, o foto "VENDUTO..."
             etichette = [e.get_text(" ", strip=True) for e in box.select(".linguetta")]
             foto = box.find("img")
-            if non_disponibile(*etichette, foto.get("src") if foto else ""):
+            stato = stato_vendita(*etichette, foto.get("src") if foto else "") or stati.get(pid, "")
+            if stato == "venduta":
                 continue
 
             def valore_prima(etichetta):
@@ -310,6 +317,7 @@ def leggi_vistocasa(sessione, cfg):
                 prezzo=next((numero(p) for p in parti if "€" in p or re.fullmatch(r"\d{1,3}(\.\d{3})+\s*\S*", p)), None),
                 mq=mq, locali=locali, testo=" ".join(parti[:12]),
                 foto=urljoin(url, foto.get("src", "")).replace("/immobili_small/", "/immobili/") if foto else "",
+                trattativa=stato == "trattativa",
             )
             interpreta_piano(an, valore_prima("piano") or "")
             risultati.append(an)

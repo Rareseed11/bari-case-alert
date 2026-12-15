@@ -7,7 +7,7 @@ su **Telegram** quando ne esce uno che rispetta i tuoi filtri.
 vendita · Poggiofranco, Picone, Japigia, San Pasquale, Mungivacca ·
 max 230.000 € · almeno 70 mq · almeno 3 locali · dal 1° piano in su (niente
 terra, rialzato, seminterrato) e non ultimo piano · con ascensore · niente
-case vendute o in trattativa.
+case vendute (quelle in trattativa vanno solo nel sito).
 
 ## Da dove prende gli annunci
 
@@ -53,9 +53,12 @@ ogni modifica al codice o a `config.json`. Contiene:
 - **mappa** (OpenStreetMap): posizione dalle coordinate del sito o
   dall'indirizzo (salvate in `data/coordinate.json`); se manca, centro del
   quartiere (cerchio tratteggiato);
-- **in trattativa**: case già segnalate sulla cui foto è comparsa la scritta
-  "TRATTATIVA" (ricontrollata una volta al giorno). Le case vendute o tolte
-  dal sito spariscono dalla pagina.
+- **filtro Tutte le case / Nuove / In trattativa** in cima alla lista;
+- **in trattativa**: case che rispettano i filtri ma sono segnate "in
+  trattativa" dal sito (etichetta, nome della foto o scritta sulla foto).
+  Non arriva il messaggio Telegram; vengono ricontrollate ogni giorno e, se
+  tornano libere, arriva il messaggio "✅ non è più in trattativa". Le case
+  vendute o tolte dal sito spariscono dalla pagina.
 
 Su Telegram arrivano solo le case nuove e i ribassi di prezzo.
 

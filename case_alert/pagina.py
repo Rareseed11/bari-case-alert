@@ -84,7 +84,7 @@ def _gruppi(stato, cfg) -> list[list[tuple[str, dict]]]:
     """Case segnalate, raggruppando lo stesso immobile pubblicato su più siti."""
     gruppi: dict[str, list] = {}
     for chiave, v in stato["annunci"].items():
-        if not v.get("notificato") or v.get("escluso") or not _rispetta_filtri(chiave, v.get("info") or {}, cfg):
+        if not (v.get("notificato") or v.get("trattativa")) or v.get("escluso") or not _rispetta_filtri(chiave, v.get("info") or {}, cfg):
             continue
         fp = (v.get("info") or {}).get("impronta") or chiave
         gruppi.setdefault(fp, []).append((chiave, v))
@@ -137,8 +137,8 @@ def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni, primo_gior
         if nuova:
             etichette.append('<span class="tag nuova">Nuova</span>')
     else:
-        motivo = v.get("motivo") or "non più disponibile"
-        etichette.append(f'<span class="tag via">{e(motivo.capitalize())} · {_data(v.get("non_disponibile", ""))}</span>')
+        dal = max(x.get("trattativa", "") for _, x in gruppo)
+        etichette.append(f'<span class="tag via">In trattativa · dal {_data(dal)}</span>')
 
     segnali = []
     iniziale = min((x.get("prezzo_iniziale") or 0 for _, x in gruppo if x.get("prezzo_iniziale")), default=0)
@@ -257,9 +257,13 @@ details.mappa summary .ico { color:var(--accento); font-size:1.15rem; }
 .legenda { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:.78rem; color:var(--tenue); padding:10px 18px 14px; }
 .legenda i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:0; }
 .legenda i.tratt { background:transparent !important; border:2px dashed var(--tenue); }
-.barra { position:sticky; top:0; z-index:500; margin:18px -18px 0; padding:10px 18px; display:flex; gap:10px; align-items:center;
+.barra { position:sticky; top:0; z-index:500; margin:18px -18px 0; padding:10px 18px; display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center;
          background:color-mix(in srgb, var(--sfondo) 78%, transparent); backdrop-filter:saturate(1.6) blur(14px);
          -webkit-backdrop-filter:saturate(1.6) blur(14px); border-bottom:1px solid var(--linea); }
+.viste { flex:1 0 100%; display:flex; padding:3px; border-radius:999px; background:var(--morbido); border:1px solid var(--linea); }
+.viste button { flex:1; font:inherit; font-size:.82rem; font-weight:600; padding:7px 6px; border:0; border-radius:999px;
+                background:transparent; color:var(--tenue); cursor:pointer; transition:background .15s, color .15s; }
+.viste button.attivo { background:var(--carta); color:var(--testo); box-shadow:0 1px 3px rgba(15,23,42,.12); }
 select { flex:1; min-width:0; font:inherit; font-size:.82rem; font-weight:500; padding:7px 30px 7px 12px; border-radius:999px; border:1px solid var(--linea);
          background:var(--carta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px;
          color:var(--testo); appearance:none; -webkit-appearance:none; }
@@ -324,8 +328,7 @@ body.connesso .nota { display:block; }
 .links { display:flex; flex-wrap:wrap; gap:6px; }
 .link { text-decoration:none; font-size:.78rem; font-weight:600; color:var(--accento); background:var(--accento-tenue); border-radius:999px; padding:5px 11px; }
 .link.via { color:var(--tenue); background:var(--morbido); text-decoration:line-through; }
-.venduta .foto img { filter:grayscale(1) brightness(.9); }
-.venduta { opacity:.8; }
+.venduta .foto img { filter:saturate(.5); }
 .venduta .link { color:var(--tenue); background:var(--morbido); }
 .vuoto { color:var(--tenue); font-size:.9rem; }
 .nascosta { display:none !important; }
@@ -339,7 +342,7 @@ JS = """
 const LS = { get: k => { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (_) { return new Set(); } },
              set: (k, s) => localStorage.setItem(k, JSON.stringify([...s])) };
 let preferite = LS.get('preferite'), scartate = LS.get('scartate');
-let zona = 'tutte', ordine = 'prezzo-su';
+let zona = 'tutte', ordine = 'prezzo-su', vista = 'tutte';
 const carte = [...document.querySelectorAll('.casa')];
 const griglie = { disp: document.getElementById('disp'), via: document.getElementById('via'),
                   pref: document.getElementById('pref'), scartate: document.getElementById('scartate') };
@@ -360,7 +363,9 @@ function disponi() {
     c.classList.toggle('preferita', preferite.has(id));
     c.classList.toggle('scartata', scartate.has(id));
     c.querySelector('.scarta').title = scartate.has(id) ? 'Rimetti tra le case' : 'Non mi interessa';
-    c.classList.toggle('nascosta', zona !== 'tutte' && c.dataset.zona !== zona);
+    c.classList.toggle('nascosta', (zona !== 'tutte' && c.dataset.zona !== zona)
+      || (vista === 'nuove' && c.dataset.nuova !== '1')
+      || (vista === 'trattativa' && c.dataset.sezione !== 'via'));
     griglie[dove].appendChild(c);
   }
   for (const [nome, g] of Object.entries(griglie)) {
@@ -371,6 +376,8 @@ function disponi() {
     const vuoto = g.querySelector('.vuoto');
     if (vuoto) vuoto.classList.toggle('nascosta', visibili > 0);
   }
+  document.getElementById('sez-disp').classList.toggle('nascosta', vista === 'trattativa');
+  document.getElementById('sez-via').classList.toggle('nascosta', vista === 'nuove');
   document.getElementById('sez-pref').classList.toggle('nascosta', !griglie.pref.querySelector('.casa'));
   document.getElementById('sez-scartate').classList.toggle('nascosta', !griglie.scartate.querySelector('.casa'));
   aggiornaMappa();
@@ -406,6 +413,11 @@ document.addEventListener('click', ev => {
     b.disabled = true;
     window.salvaNota(c.dataset.id, box.querySelector('textarea').value.trim())
       .then(ok => { b.disabled = false; if (ok) box.classList.remove('aperta'); });
+    return;
+  } else if (b.dataset.vista) {
+    vista = b.dataset.vista;
+    document.querySelectorAll('.viste button').forEach(x => x.classList.toggle('attivo', x === b));
+    disponi();
     return;
   } else if (b.classList.contains('mostra')) {
     griglie.scartate.classList.toggle('nascosta');
@@ -577,14 +589,14 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
     oggi = date.today()
     disponibili, via = [], []
     for g in _gruppi(stato, cfg):
-        if any(not v.get("non_disponibile") for _, v in g):
+        if any(v.get("notificato") and not v.get("non_disponibile") and not v.get("trattativa") for _, v in g):
             disponibili.append(g)
-        elif any(v.get("motivo") == "in trattativa" for _, v in g):
-            # delle case non più disponibili restano solo quelle in trattativa
+        elif any(v.get("trattativa") and not v.get("non_disponibile") for _, v in g):
+            # le vendute e quelle tolte dal sito non si mostrano
             via.append(g)
 
     disponibili.sort(key=_segnalata, reverse=True)
-    via.sort(key=lambda g: max(v.get("non_disponibile", "") for _, v in g), reverse=True)
+    via.sort(key=lambda g: max(v.get("trattativa", "") for _, v in g), reverse=True)
     # NEWS: le case degli ultimi giorni, esclusa la prima infornata (il primo
     # controllo segnala in un colpo tutte le case già presenti sui siti)
     primo_giorno = min((v.get("trovato_il", "") for v in stato["annunci"].values()), default="")
@@ -631,6 +643,9 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
 </header>
 <main>
   <div class="barra">
+    <div class="viste" role="tablist">
+      <button data-vista="tutte" class="attivo">Tutte le case</button><button data-vista="nuove">Nuove</button><button data-vista="trattativa">In trattativa</button>
+    </div>
     <select id="zona" aria-label="Quartiere"><option value="tutte">Tutti i quartieri</option>{scelta_zone}</select>
     <select id="ordine" aria-label="Ordina">
       <option value="prezzo-su">Prezzo più basso</option>
@@ -643,10 +658,14 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
     <h2>Preferite <span class="conta" id="n-pref">0</span></h2>
     <div class="griglia" id="pref"></div>
   </section>
+  <section id="sez-disp">
   <h2>Case disponibili <span class="conta" id="n-disp">{len(disponibili)}</span></h2>
   <div class="griglia" id="disp">{corpo(disponibili, "disp")}<p class="vuoto">Nessuna casa.</p></div>
+  </section>
+  <section id="sez-via">
   <h2>In trattativa <span class="conta" id="n-via">{len(via)}</span></h2>
   <div class="griglia" id="via">{corpo(via, "via")}<p class="vuoto">Nessuna casa in trattativa.</p></div>
+  </section>
   <section id="sez-scartate" class="nascosta">
     <h2>Scartate <span class="conta" id="n-scartate">0</span> <button class="mostra">Mostra</button></h2>
     <div class="griglia nascosta" id="scartate"></div>
