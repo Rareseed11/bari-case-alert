@@ -1,5 +1,5 @@
 """Pagina web (docs/index.html, pubblicata con GitHub Pages) con tutte le
-case segnalate: NEWS, disponibili, non più disponibili, mappa.
+case segnalate: disponibili, in trattativa, mappa.
 
 Preferite e scartate si salvano nel browser di chi guarda la pagina
 (localStorage): ogni telefono ha le sue, e non servono account.
@@ -11,7 +11,7 @@ import html
 import json
 import math
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
 
 from .common import Annuncio, normalizza
@@ -19,7 +19,6 @@ from .filtri import filtri_base
 from .mappa import quartiere_noto
 from .notifica import NOMI_FONTI
 
-GIORNI_NON_DISPONIBILI = 30  # per quanto tempo mostrare le case non più disponibili
 GIORNI_NEWS = 3              # case segnalate negli ultimi N giorni: etichetta "Nuova" e ordinamento "Nuove prima"
 SOGLIA_PREZZO_BUONO = 0.90   # €/mq almeno il 10% sotto la media del quartiere
 MIN_CASE_PER_MEDIA = 3       # servono almeno 3 case nel quartiere per fare la media
@@ -254,12 +253,7 @@ details.mappa summary .ico { color:var(--accento); font-size:1.15rem; }
 .barra { position:sticky; top:0; z-index:500; margin:18px -18px 0; padding:10px 18px; display:flex; gap:10px; align-items:center;
          background:color-mix(in srgb, var(--sfondo) 78%, transparent); backdrop-filter:saturate(1.6) blur(14px);
          -webkit-backdrop-filter:saturate(1.6) blur(14px); border-bottom:1px solid var(--linea); }
-.chips { display:flex; gap:6px; overflow-x:auto; flex:1; scrollbar-width:none; }
-.chips::-webkit-scrollbar { display:none; }
-.chip { flex:none; font:inherit; font-size:.82rem; font-weight:500; padding:7px 13px; border-radius:999px; border:1px solid var(--linea);
-        background:var(--carta); color:var(--testo); cursor:pointer; transition:background .15s, color .15s; }
-.chip.attivo { background:var(--testo); color:var(--sfondo); border-color:var(--testo); }
-select { flex:none; font:inherit; font-size:.82rem; font-weight:500; padding:7px 30px 7px 12px; border-radius:999px; border:1px solid var(--linea);
+select { flex:1; min-width:0; font:inherit; font-size:.82rem; font-weight:500; padding:7px 30px 7px 12px; border-radius:999px; border:1px solid var(--linea);
          background:var(--carta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px;
          color:var(--testo); appearance:none; -webkit-appearance:none; }
 h2 { margin:30px 0 14px; font-size:1.05rem; font-weight:700; letter-spacing:-.01em; display:flex; align-items:center; gap:8px; }
@@ -375,9 +369,6 @@ document.addEventListener('click', ev => {
     const id = c.dataset.id, si = !scartate.has(id);
     cambia('scartate', scartate, id, si);
     if (si) cambia('preferite', preferite, id, false);
-  } else if (b.dataset.zona) {
-    zona = b.dataset.zona;
-    document.querySelectorAll('.chip[data-zona]').forEach(x => x.classList.toggle('attivo', x === b));
   } else if (b.classList.contains('mostra')) {
     griglie.scartate.classList.toggle('nascosta');
     b.textContent = griglie.scartate.classList.contains('nascosta') ? 'Mostra' : 'Nascondi';
@@ -393,6 +384,7 @@ window.applicaLista = (p, s) => {
   LS.set('preferite', preferite); LS.set('scartate', scartate);
   disponi();
 };
+document.getElementById('zona').addEventListener('change', ev => { zona = ev.target.value; disponi(); });
 document.getElementById('ordine').addEventListener('change', ev => { ordine = ev.target.value; disponi(); });
 
 // Mappa (Leaflet + OpenStreetMap)
@@ -518,12 +510,12 @@ btn.addEventListener('click', async () => {
 
 def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
     oggi = date.today()
-    limite = (oggi - timedelta(days=GIORNI_NON_DISPONIBILI)).isoformat()
     disponibili, via = [], []
     for g in _gruppi(stato, cfg):
         if any(not v.get("non_disponibile") for _, v in g):
             disponibili.append(g)
-        elif max(v.get("non_disponibile", "") for _, v in g) >= limite:
+        elif any(v.get("motivo") == "in trattativa" for _, v in g):
+            # delle case non più disponibili restano solo quelle in trattativa
             via.append(g)
 
     disponibili.sort(key=_segnalata, reverse=True)
@@ -540,8 +532,7 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
         agg = datetime.fromisoformat(stato.get("ultimo_controllo", "")).strftime("%d/%m/%Y alle %H:%M")
     except ValueError:
         agg = "?"
-    chip_zone = "".join(f'<button class="chip" data-zona="{e(normalizza(z))}">{e(z.title())}</button>'
-                        for z in cfg["zone"])
+    scelta_zone = "".join(f'<option value="{e(normalizza(z))}">{e(z.title())}</option>' for z in cfg["zone"])
 
     fb = cfg.get("firebase")
     sync = SYNC.replace("__CONFIG__", json.dumps(fb)) if fb else ""
@@ -570,12 +561,12 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
   </div>
   <details class="mappa"><summary>{ICO_MAPPA}Mappa delle case</summary><div id="mappa"></div>
     <div class="legenda"><span><i style="background:#0f766e"></i>Disponibile</span><span><i style="background:#f59e0b"></i>Preferita</span>
-      <span><i style="background:#dc2626"></i>Non più disponibile</span><span><i class="tratt"></i>Posizione approssimativa</span></div>
+      <span><i style="background:#dc2626"></i>In trattativa</span><span><i class="tratt"></i>Posizione approssimativa</span></div>
   </details>
 </header>
 <main>
   <div class="barra">
-    <div class="chips"><button class="chip attivo" data-zona="tutte">Tutte</button>{chip_zone}</div>
+    <select id="zona" aria-label="Quartiere"><option value="tutte">Tutti i quartieri</option>{scelta_zone}</select>
     <select id="ordine" aria-label="Ordina">
       <option value="prezzo-su">Prezzo più basso</option>
       <option value="prezzo-giu">Prezzo più alto</option>
@@ -589,8 +580,8 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
   </section>
   <h2>Case disponibili <span class="conta" id="n-disp">{len(disponibili)}</span></h2>
   <div class="griglia" id="disp">{corpo(disponibili, "disp")}<p class="vuoto">Nessuna casa.</p></div>
-  <h2>Non più disponibili <span class="conta" id="n-via">{len(via)}</span></h2>
-  <div class="griglia" id="via">{corpo(via, "via")}<p class="vuoto">Nessuna negli ultimi {GIORNI_NON_DISPONIBILI} giorni.</p></div>
+  <h2>In trattativa <span class="conta" id="n-via">{len(via)}</span></h2>
+  <div class="griglia" id="via">{corpo(via, "via")}<p class="vuoto">Nessuna casa in trattativa.</p></div>
   <section id="sez-scartate" class="nascosta">
     <h2>Scartate <span class="conta" id="n-scartate">0</span> <button class="mostra">Mostra</button></h2>
     <div class="griglia nascosta" id="scartate"></div>

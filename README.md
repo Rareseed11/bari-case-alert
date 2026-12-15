@@ -45,15 +45,15 @@ ogni modifica al codice o a `config.json`. Contiene:
   scegliendo **"Nuove prima"** nell'ordinamento;
 - **preferite e scartate**: con l'accesso Google (Firebase) la lista è
   condivisa tra le persone autorizzate, altrimenti resta sul telefono;
-- **filtri per quartiere e ordinamento** (prezzo, €/mq, nuove prima);
+- **menu a tendina per quartiere e ordinamento** (prezzo, €/mq, nuove prima);
 - **segnali**: ribasso di prezzo, prezzo buono (€/mq almeno il 10% sotto
   la media del quartiere), piano o ascensore da verificare;
 - **mappa** (OpenStreetMap): posizione dalle coordinate del sito o
   dall'indirizzo (salvate in `data/coordinate.json`); se manca, centro del
   quartiere (cerchio tratteggiato);
-- **non più disponibili**: case tolte dal sito per 3 controlli di fila o con
-  la scritta "VENDUTO" / "TRATTATIVA" comparsa sulla foto (ricontrollata una
-  volta al giorno).
+- **in trattativa**: case già segnalate sulla cui foto è comparsa la scritta
+  "TRATTATIVA" (ricontrollata una volta al giorno). Le case vendute o tolte
+  dal sito spariscono dalla pagina.
 
 Su Telegram arrivano solo le case nuove e i ribassi di prezzo.
 
