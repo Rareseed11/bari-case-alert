@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import json
 import os
 import time
 
@@ -50,26 +51,47 @@ def formatta(gruppo: list[Annuncio]) -> str:
     return "\n".join(righe)
 
 
-def invia_telegram(testo: str) -> bool:
+def invia_telegram(testo: str, rispondi_a: int | None = None) -> int | None:
+    """Invia il messaggio. Restituisce il suo numero (message_id), oppure
+    None se l'invio non è riuscito. Con rispondi_a il messaggio viene
+    mandato come risposta a un messaggio precedente."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID")
     if not token or not chat_id:
         print("--- (Telegram non configurato, stampo il messaggio) ---")
         print(testo)
         print()
-        return False
+        return None
+    dati = {"chat_id": chat_id, "text": testo, "parse_mode": "HTML",
+            "disable_web_page_preview": "false"}
+    if rispondi_a:
+        # se il messaggio originale è stato cancellato, invia comunque
+        dati["reply_parameters"] = json.dumps({"message_id": rispondi_a,
+                                               "allow_sending_without_reply": True})
     for tentativo in range(3):
-        r = requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            data={"chat_id": chat_id, "text": testo, "parse_mode": "HTML",
-                  "disable_web_page_preview": "false"},
-            timeout=30,
-        )
+        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", data=dati, timeout=30)
         if r.status_code == 429:  # troppi messaggi: Telegram dice quanto aspettare
             time.sleep(r.json().get("parameters", {}).get("retry_after", 5))
             continue
+        time.sleep(1)
         if not r.ok:
             print("Errore Telegram:", r.status_code, r.text[:200])
-        time.sleep(1)
-        return r.ok
-    return False
+            return None
+        return r.json().get("result", {}).get("message_id")
+    return None
+
+
+def formatta_non_disponibile(info: dict, motivo: str) -> str:
+    """Avviso per una casa già segnalata che non è più disponibile."""
+    e = html.escape
+    sito = NOMI_FONTI.get(info.get("fonte", ""), info.get("fonte", ""))
+    righe = [f"❌ <b>Non più disponibile</b>: {e(motivo)}"]
+    descr = " · ".join(x for x in [info.get("titolo", ""), info.get("zona", "").title(),
+                                   info.get("indirizzo", "")] if x)
+    if info.get("prezzo"):
+        descr += f" · {info['prezzo']:,.0f} €".replace(",", ".")
+    if descr:
+        righe.append(e(descr))
+    if info.get("url"):
+        righe.append(f'🔗 <a href="{e(info["url"])}">{e(sito)}</a>')
+    return "\n".join(righe)

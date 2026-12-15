@@ -15,8 +15,8 @@ _ocr = None
 _lock = threading.Lock()
 
 # L'OCR sbaglia spesso qualche lettera nelle scritte grafiche
-# ("ENDUTO", "INTRATTAIVA"): cerchiamo pezzi di parola robusti.
-SCRITTE = re.compile(r"ENDUT|VENDU|TRATTA|TRATIA|COMPROMES|SOTTOOFFERT|PROPOSTAACC|OPZIONAT|AGGIUDICAT")
+# ("ENDUTO", "VLNDUTO", "INTRATTAIVA"): cerchiamo pezzi di parola robusti.
+SCRITTE = re.compile(r"ENDUT|VENDU|NDUTO|VNDUT|TRATTA|TRATIA|RATTAT|ATTATIV|COMPROMES|SOTTOOFFERT|PROPOSTAACC|OPZIONAT|AGGIUDICAT")
 
 
 def _motore():
@@ -28,11 +28,20 @@ def _motore():
     return _ocr
 
 
-def testo_foto(contenuto: bytes) -> str:
-    from PIL import Image
+def testo_foto(contenuto: bytes, piccola: bool = False) -> str:
+    """Testo letto nella foto.
+
+    Con piccola=True la foto viene rimpicciolita e messa in bianco e nero:
+    le scritte enormi (es. "TRATTATIVA" su tutta la foto) a grandezza piena
+    sfuggono all'OCR, così invece vengono lette.
+    """
+    from PIL import Image, ImageOps
     im = Image.open(io.BytesIO(contenuto)).convert("RGB")
-    # Le miniature sono troppo piccole per leggere la scritta: ingrandiamo.
-    if im.width < 900:
+    if piccola:
+        im = im.resize((480, int(im.height * 480 / im.width)), Image.LANCZOS)
+        im = ImageOps.grayscale(im).convert("RGB")
+    elif im.width < 900:
+        # Le miniature sono troppo piccole per leggere la scritta: ingrandiamo.
         f = 900 / im.width
         im = im.resize((900, int(im.height * f)), Image.LANCZOS)
     buf = io.BytesIO()
@@ -54,4 +63,5 @@ def foto_non_disponibile(url: str, sessione) -> str:
         return ""
     r = sessione.get(url, timeout=45)
     r.raise_for_status()
-    return scritta_non_disponibile(testo_foto(r.content))
+    return (scritta_non_disponibile(testo_foto(r.content))
+            or scritta_non_disponibile(testo_foto(r.content, piccola=True)))

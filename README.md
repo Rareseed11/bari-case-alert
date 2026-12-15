@@ -37,6 +37,11 @@ terra. Se manca solo l'ascensore, l'annuncio arriva con l'avviso
 siti, ricevi **un solo messaggio** con tutti i link. Se un annuncio già visto
 **abbassa il prezzo**, ricevi un messaggio "📉 prezzo ribassato".
 
+**Case non più disponibili:** se una casa che ti è già stata segnalata viene
+tolta dal sito (per 3 controlli di fila) oppure sulla sua foto compare la
+scritta "VENDUTO" / "TRATTATIVA" (ricontrollata una volta al giorno), ricevi
+un messaggio "❌ Non più disponibile" in risposta all'avviso originale.
+
 ---
 
 ## Configurazione (una volta sola, circa 15 minuti)

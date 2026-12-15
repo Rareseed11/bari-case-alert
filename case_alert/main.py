@@ -23,7 +23,7 @@ from .email_avvisi import leggi_email
 from .filtri import filtri_base, filtri_piano, impronta
 from .fonti import FONTI, non_disponibile
 from .ocr import foto_non_disponibile
-from .notifica import formatta, invia_telegram
+from .notifica import NOMI_FONTI, formatta, formatta_non_disponibile, invia_telegram
 
 RADICE = Path(__file__).resolve().parent.parent
 FILE_STATO = RADICE / "data" / "visti.json"
@@ -32,6 +32,10 @@ FONTI_PIANO_IN_SCHEDA = {"tecnocasa", "professionecasa", "iconacasa"}
 FONTI_STATO_IN_SCHEDA = {"professionecasa"}
 MAX_TENTATIVI = 3
 GIORNI_MEMORIA = 120  # dopo quanto dimenticare un annuncio non più presente
+# Dopo quanti controlli di fila senza l'annuncio sul sito una casa già
+# segnalata viene data per non più disponibile (evita falsi allarmi se un
+# sito per una volta mostra un elenco incompleto).
+ASSENZE_PER_AVVISO = 3
 
 
 def carica_stato():
@@ -111,13 +115,8 @@ def valuta(a: Annuncio, cfg, sessione) -> tuple[bool, str]:
         except Exception as e:
             print(f"Scheda non letta, riprovo al prossimo controllo: {a.url} ({e})")
             return None, "scheda non letta"
-        if a.fonte in FONTI_STATO_IN_SCHEDA:
-            # Professionecasa: una foto della galleria dell'annuncio (di solito
-            # la prima) si chiama "TRATTATIVA IN CORSO.png", "VENDUTO.jpg"...
-            galleria = soup(html).select_one(".owl-carousel-lista-immobili")
-            for foto in (galleria.find_all("img") if galleria else []):
-                if non_disponibile(foto.get("alt")):
-                    return False, "venduto o in trattativa"
+        if a.fonte in FONTI_STATO_IN_SCHEDA and scheda_non_disponibile(html):
+            return False, "venduto o in trattativa"
         leggi_dettaglio_generico(a, html)
         if a.piano is None and a.fonte in FONTI_PIANO_IN_SCHEDA:
             # questi siti indicano sempre il piano: se manca, la pagina non è
@@ -129,16 +128,78 @@ def valuta(a: Annuncio, cfg, sessione) -> tuple[bool, str]:
         return ok, motivo
     # Ultimo controllo, solo per chi ha superato tutti i filtri: la scritta
     # "VENDUTO" / "IN TRATTATIVA" sulla prima foto.
-    if cfg.get("leggi_scritte_sulla_foto", True) and a.foto:
-        try:
-            scritta = foto_non_disponibile(a.foto, sessione)
-        except Exception as e:  # se l'OCR non va, non blocchiamo l'annuncio
-            print(f"Foto non letta ({a.url}): {e}")
-            scritta = ""
-        if scritta:
-            print(f"Scritta '{scritta}' sulla foto: scarto {a.url}")
-            return False, f"foto con scritta {scritta}"
+    scritta = scritta_sulla_foto(a, cfg, sessione)
+    if scritta:
+        print(f"Scritta '{scritta}' sulla foto: scarto {a.url}")
+        return False, f"foto con scritta {scritta}"
     return True, ""
+
+
+def scheda_non_disponibile(html: str) -> bool:
+    """Professionecasa: una foto della galleria dell'annuncio (di solito la
+    prima) si chiama "TRATTATIVA IN CORSO.png", "VENDUTO.jpg"..."""
+    galleria = soup(html).select_one(".owl-carousel-lista-immobili")
+    return any(non_disponibile(foto.get("alt")) for foto in (galleria.find_all("img") if galleria else []))
+
+
+def scritta_sulla_foto(a: Annuncio, cfg, sessione) -> str:
+    if not (cfg.get("leggi_scritte_sulla_foto", True) and a.foto):
+        return ""
+    try:
+        return foto_non_disponibile(a.foto, sessione)
+    except Exception as e:  # se l'OCR non va, non blocchiamo l'annuncio
+        print(f"Foto non letta ({a.url}): {e}")
+        return ""
+
+
+def info_annuncio(a: Annuncio) -> dict:
+    """Quanto serve per scrivere, in futuro, l'avviso "non più disponibile"."""
+    return {"fonte": a.fonte, "url": a.url, "titolo": a.titolo, "zona": a.zona,
+            "indirizzo": a.indirizzo, "prezzo": a.prezzo}
+
+
+def ancora_disponibile(a: Annuncio, cfg, sessione) -> str:
+    """Ricontrolla una casa già segnalata e ancora sul sito. Restituisce il
+    motivo se ora risulta venduta o in trattativa, altrimenti stringa vuota."""
+    if a.fonte in FONTI_STATO_IN_SCHEDA:
+        try:
+            if scheda_non_disponibile(scarica(sessione, a.url).text):
+                return "il sito la segna come venduta o in trattativa"
+        except Exception as e:
+            print(f"Scheda non letta ({a.url}): {e}")
+    scritta = scritta_sulla_foto(a, cfg, sessione)
+    if scritta:
+        return "venduta" if "ND" in scritta else "in trattativa"
+    return ""
+
+
+def controlla_case_segnalate(stato, presenti: dict[str, Annuncio], errori, cfg, sessione, oggi):
+    """Avvisa quando una casa già segnalata non è più disponibile: è sparita
+    dal sito per qualche controllo di fila, oppure sulla foto è comparsa la
+    scritta VENDUTO / TRATTATIVA (ricontrollata una volta al giorno)."""
+    for chiave, v in stato["annunci"].items():
+        fonte = chiave.split(":")[0]
+        if not v.get("notificato") or v.get("non_disponibile") or fonte in FONTI_EMAIL:
+            continue
+        if fonte not in cfg["siti_attivi"] or fonte in errori:
+            continue  # il sito oggi non ha risposto: non possiamo dire nulla
+        a = presenti.get(chiave)
+        motivo = ""
+        if a is not None:
+            v["assente"] = 0
+            v["info"] = info_annuncio(a)
+            if v.get("ricontrollato_il") != oggi:
+                v["ricontrollato_il"] = oggi
+                motivo = ancora_disponibile(a, cfg, sessione)
+        else:
+            v["assente"] = v.get("assente", 0) + 1
+            if v["assente"] >= ASSENZE_PER_AVVISO:
+                motivo = "l'annuncio è stato tolto dal sito (di solito vuol dire venduta o in trattativa)"
+        if motivo:
+            print(f"Non più disponibile ({motivo}): {chiave}")
+            info = v.get("info") or {"fonte": fonte, "titolo": f"annuncio {NOMI_FONTI.get(fonte, fonte)} n. {chiave.split(':', 1)[1]}"}
+            invia_telegram(formatta_non_disponibile(info, motivo), rispondi_a=v.get("msg"))
+            v["non_disponibile"] = oggi
 
 
 def esegui(modo: str):
@@ -205,8 +266,21 @@ def esegui(modo: str):
         note = [n for g in gruppo for n in g.note if n.startswith("📉")]
         if note:
             testo = note[0] + "\n" + testo
-        invia_telegram(testo) if modo != "prova" else print(testo + "\n")
+        if modo == "prova":
+            print(testo + "\n")
+        else:
+            msg = invia_telegram(testo)
+            for g in gruppo:  # serve per l'eventuale avviso "non più disponibile"
+                v = stato["annunci"].get(g.chiave)
+                if v is not None:
+                    v.update(info=info_annuncio(g), ricontrollato_il=oggi, assente=0)
+                    v.pop("non_disponibile", None)
+                    if msg:
+                        v["msg"] = msg
         inviati += 1
+
+    if modo == "normale" and not primo_avvio:
+        controlla_case_segnalate(stato, {a.chiave: a for a in annunci}, errori, cfg, sessione, oggi)
 
     # Avviso se una fonte fallisce per 3 controlli di fila
     for nome in cfg["siti_attivi"]:
