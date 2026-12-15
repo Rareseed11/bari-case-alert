@@ -32,6 +32,7 @@ def _icona(percorso: str, cls: str = "") -> str:
 ICO_STELLA = _icona('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>', "stella")
 ICO_X = _icona('<path d="M6 6l12 12M18 6L6 18"/>', "x")
 ICO_RIPRISTINA = _icona('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/>', "ripristina")
+ICO_MATITA = _icona('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>')
 ICO_PIN = _icona('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')
 ICO_GIU = _icona('<path d="M12 5v14M6 13l6 6 6-6"/>')
 ICO_SU = _icona('<path d="M12 19V5M6 11l6-6 6 6"/>')
@@ -201,6 +202,12 @@ def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni, primo_gior
     <p class="dove">{ICO_PIN}<span>{e(dove or '?')}</span></p>
     <ul class="dati">{dati_html}</ul>
     {'<div class="segnali">' + ''.join(segnali) + '</div>' if segnali else ''}
+    <div class="nota">
+      <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
+      <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
+        <div class="nota-tasti"><button class="nota-annulla">Annulla</button><button class="nota-salva">Salva</button></div></div>
+      <button class="nota-apri">{ICO_MATITA}<span>Aggiungi nota</span></button>
+    </div>
     <div class="piede"><span class="trovata">{_quando(segnalata)}</span><div class="links">{''.join(link)}</div></div>
   </div>
 </article>"""
@@ -294,6 +301,23 @@ h3 { margin:0; font-size:.98rem; font-weight:600; line-height:1.35; letter-spaci
 .segnale s { font-weight:400; opacity:.7; }
 .segnale.giu, .segnale.buono { color:var(--verde); background:var(--verde-tenue); }
 .segnale.su { color:var(--rosso); background:color-mix(in srgb, var(--rosso) 12%, transparent); }
+.nota { display:none; margin-top:12px; }
+body.connesso .nota { display:block; }
+.nota-vista { display:none; background:var(--ambra-tenue); border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:.88rem; }
+.nota.piena .nota-vista { display:block; }
+.nota-testo { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.nota-autore { display:block; margin-top:4px; font-size:.75rem; color:var(--tenue); }
+.nota-modifica { display:none; }
+.nota.aperta .nota-modifica { display:block; }
+.nota.aperta .nota-apri, .nota.aperta .nota-vista { display:none; }
+.nota textarea { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:10px 12px; border-radius:12px;
+                 border:1px solid var(--linea); background:var(--carta); color:var(--testo); resize:vertical; }
+.nota-tasti { display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }
+.nota button { font:inherit; font-size:.82rem; font-weight:600; border-radius:999px; padding:7px 14px; cursor:pointer;
+               border:1px solid var(--linea); background:var(--carta); color:var(--testo); }
+.nota .nota-salva { background:var(--accento); border-color:var(--accento); color:#fff; }
+.nota .nota-apri { display:inline-flex; align-items:center; gap:6px; color:var(--accento); }
+.nota-apri svg { width:15px; height:15px; }
 .segnale.verifica { color:var(--ambra); background:var(--ambra-tenue); font-weight:500; }
 .piede { margin-top:auto; padding-top:10px; border-top:1px solid var(--linea); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
 .trovata { font-size:.75rem; color:var(--tenue); }
@@ -369,6 +393,20 @@ document.addEventListener('click', ev => {
     const id = c.dataset.id, si = !scartate.has(id);
     cambia('scartate', scartate, id, si);
     if (si) cambia('preferite', preferite, id, false);
+  } else if (c && b.classList.contains('nota-apri')) {
+    const box = c.querySelector('.nota'), ta = box.querySelector('textarea');
+    ta.value = (note[c.dataset.id] || {}).t || '';
+    box.classList.add('aperta'); ta.focus();
+    return;
+  } else if (c && b.classList.contains('nota-annulla')) {
+    c.querySelector('.nota').classList.remove('aperta');
+    return;
+  } else if (c && b.classList.contains('nota-salva')) {
+    const box = c.querySelector('.nota');
+    b.disabled = true;
+    window.salvaNota(c.dataset.id, box.querySelector('textarea').value.trim())
+      .then(ok => { b.disabled = false; if (ok) box.classList.remove('aperta'); });
+    return;
   } else if (b.classList.contains('mostra')) {
     griglie.scartate.classList.toggle('nascosta');
     b.textContent = griglie.scartate.classList.contains('nascosta') ? 'Mostra' : 'Nascondi';
@@ -378,6 +416,18 @@ document.addEventListener('click', ev => {
   if (modifiche.length && window.inviaModifiche) window.inviaModifiche(modifiche);
   disponi();
 });
+// Note sulle case: le vede e le scrive solo chi è entrato con Google
+let note = {};
+window.applicaNote = x => {
+  note = x || {};
+  for (const c of carte) {
+    const n = note[c.dataset.id], box = c.querySelector('.nota');
+    box.classList.toggle('piena', !!n);
+    box.querySelector('.nota-testo').textContent = n ? n.t : '';
+    box.querySelector('.nota-autore').textContent = n ? [n.da, n.il ? new Date(n.il).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }) : ''].filter(Boolean).join(' · ') : '';
+    box.querySelector('.nota-apri span').textContent = n ? 'Modifica nota' : 'Aggiungi nota';
+  }
+};
 // Chiamata dalla lista condivisa quando arrivano i dati dal database
 window.applicaLista = (p, s) => {
   preferite = new Set(p || []); scartate = new Set(s || []);
@@ -433,7 +483,7 @@ SYNC = r'''
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, serverTimestamp }
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, serverTimestamp, deleteField, FieldPath }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const app = initializeApp(__CONFIG__);
 const auth = getAuth(app), db = getFirestore(app);
@@ -459,8 +509,10 @@ async function collega(utente) {
     stop = onSnapshot(rif, x => {
       const v = x.data() || {};
       window.applicaLista(v.preferite, v.scartate);
+      window.applicaNote(v.note);
+      document.body.classList.add('connesso');
       scrivi('Lista condivisa attiva'); stato.classList.add('ok');
-    }, () => scrivi('Lista condivisa non raggiungibile', true));
+    }, () => { document.body.classList.remove('connesso'); scrivi('Lista condivisa non raggiungibile', true); });
     attiva = true;
   } catch (e) {
     console.error(e);
@@ -470,6 +522,17 @@ async function collega(utente) {
       : 'Lista condivisa non raggiungibile', true);
   }
 }
+
+// Salva (o cancella, se il testo è vuoto) la nota di una casa
+window.salvaNota = async (id, testo) => {
+  const u = auth.currentUser;
+  if (!attiva || !u) return false;
+  const valore = testo ? { t: testo, da: (u.displayName || u.email).split(' ')[0], il: Date.now() } : deleteField();
+  try {
+    await updateDoc(rif, new FieldPath('note', id), valore, 'aggiornato', serverTimestamp());
+    return true;
+  } catch (e) { scrivi('Nota non salvata', true); return false; }
+};
 
 window.inviaModifiche = async modifiche => {
   if (!attiva) return;
@@ -481,12 +544,14 @@ window.inviaModifiche = async modifiche => {
 onAuthStateChanged(auth, utente => {
   if (stop) { stop(); stop = null; }
   attiva = false;
+  document.body.classList.remove('connesso');
+  window.applicaNote({});
   if (utente) {
     btn.textContent = (utente.displayName || utente.email).split(' ')[0] + ' · Esci';
     collega(utente);
   } else {
-    btn.textContent = 'Accedi con Google per la lista condivisa';
-    scrivi('');
+    btn.textContent = 'Accedi con Google';
+    scrivi('per la lista condivisa');
   }
 });
 getRedirectResult(auth).catch(e => scrivi('Accesso non riuscito', true));
@@ -536,7 +601,7 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
 
     fb = cfg.get("firebase")
     sync = SYNC.replace("__CONFIG__", json.dumps(fb)) if fb else ""
-    pulsante_lista = ('<p class="lista"><span id="lista-stato"></span><button id="lista-btn">Accedi con Google per la lista condivisa</button></p>'
+    pulsante_lista = ('<p class="lista"><button id="lista-btn">Accedi con Google</button><span id="lista-stato"></span></p>'
                       ) if fb else ""
     pagina = f"""<!DOCTYPE html>
 <html lang="it">

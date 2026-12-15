@@ -45,6 +45,8 @@ ogni modifica al codice o a `config.json`. Contiene:
   scegliendo **"Nuove prima"** nell'ordinamento;
 - **preferite e scartate**: con l'accesso Google (Firebase) la lista è
   condivisa tra le persone autorizzate, altrimenti resta sul telefono;
+- **note sulle case**: chi è entrato con Google può scrivere una nota su ogni
+  casa (es. "visita sabato"), visibile solo alle persone autorizzate;
 - **menu a tendina per quartiere e ordinamento** (prezzo, €/mq, nuove prima);
 - **segnali**: ribasso di prezzo, prezzo buono (€/mq almeno il 10% sotto
   la media del quartiere), piano o ascensore da verificare;
