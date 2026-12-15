@@ -23,7 +23,8 @@ from .email_avvisi import leggi_email
 from .filtri import filtri_base, filtri_piano, impronta
 from .fonti import FONTI, non_disponibile
 from .ocr import foto_non_disponibile
-from .notifica import NOMI_FONTI, formatta, formatta_non_disponibile, invia_telegram
+from .notifica import formatta, invia_telegram
+from .pagina import scrivi_pagina
 
 RADICE = Path(__file__).resolve().parent.parent
 FILE_STATO = RADICE / "data" / "visti.json"
@@ -155,7 +156,9 @@ def scritta_sulla_foto(a: Annuncio, cfg, sessione) -> str:
 def info_annuncio(a: Annuncio) -> dict:
     """Quanto serve per scrivere, in futuro, l'avviso "non più disponibile"."""
     return {"fonte": a.fonte, "url": a.url, "titolo": a.titolo, "zona": a.zona,
-            "indirizzo": a.indirizzo, "prezzo": a.prezzo}
+            "zona_stimata": a.zona_stimata, "indirizzo": a.indirizzo, "prezzo": a.prezzo,
+            "mq": a.mq, "locali": a.locali, "piano": a.piano_testo, "ascensore": a.ascensore,
+            "foto": a.foto, "impronta": impronta(a)}
 
 
 def ancora_disponibile(a: Annuncio, cfg, sessione) -> str:
@@ -174,9 +177,10 @@ def ancora_disponibile(a: Annuncio, cfg, sessione) -> str:
 
 
 def controlla_case_segnalate(stato, presenti: dict[str, Annuncio], errori, cfg, sessione, oggi):
-    """Avvisa quando una casa già segnalata non è più disponibile: è sparita
-    dal sito per qualche controllo di fila, oppure sulla foto è comparsa la
-    scritta VENDUTO / TRATTATIVA (ricontrollata una volta al giorno)."""
+    """Segna come non più disponibili le case già segnalate che sono sparite
+    dal sito per qualche controllo di fila, o sulla cui foto è comparsa la
+    scritta VENDUTO / TRATTATIVA (ricontrollata una volta al giorno).
+    Compaiono poi nella pagina web, nella sezione "Non più disponibili"."""
     for chiave, v in stato["annunci"].items():
         fonte = chiave.split(":")[0]
         if not v.get("notificato") or v.get("non_disponibile") or fonte in FONTI_EMAIL:
@@ -194,12 +198,11 @@ def controlla_case_segnalate(stato, presenti: dict[str, Annuncio], errori, cfg, 
         else:
             v["assente"] = v.get("assente", 0) + 1
             if v["assente"] >= ASSENZE_PER_AVVISO:
-                motivo = "l'annuncio è stato tolto dal sito (di solito vuol dire venduta o in trattativa)"
+                motivo = "tolta dal sito"
         if motivo:
             print(f"Non più disponibile ({motivo}): {chiave}")
-            info = v.get("info") or {"fonte": fonte, "titolo": f"annuncio {NOMI_FONTI.get(fonte, fonte)} n. {chiave.split(':', 1)[1]}"}
-            invia_telegram(formatta_non_disponibile(info, motivo), rispondi_a=v.get("msg"))
             v["non_disponibile"] = oggi
+            v["motivo"] = motivo
 
 
 def esegui(modo: str):
@@ -269,14 +272,13 @@ def esegui(modo: str):
         if modo == "prova":
             print(testo + "\n")
         else:
-            msg = invia_telegram(testo)
-            for g in gruppo:  # serve per l'eventuale avviso "non più disponibile"
+            invia_telegram(testo)
+            for g in gruppo:  # serve per la pagina web
                 v = stato["annunci"].get(g.chiave)
                 if v is not None:
                     v.update(info=info_annuncio(g), ricontrollato_il=oggi, assente=0)
                     v.pop("non_disponibile", None)
-                    if msg:
-                        v["msg"] = msg
+                    v.pop("motivo", None)
         inviati += 1
 
     if modo == "normale" and not primo_avvio:
@@ -294,6 +296,8 @@ def esegui(modo: str):
     if modo != "prova":
         stato["ultimo_controllo"] = datetime.now().isoformat(timespec="seconds")
         salva_stato(stato)
+    if modo == "normale":
+        scrivi_pagina(stato, cfg, RADICE / "docs" / "index.html")
     if primo_avvio and modo == "normale":
         print("Primo avvio: tutti gli annunci attuali sono stati notificati e memorizzati.")
 
