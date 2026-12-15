@@ -365,10 +365,6 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
     def corpo(gruppi, sezione):
         return "".join(_scheda(g, sezione, oggi, medie, posizioni) for g in gruppi)
 
-    filtri = (f'{", ".join(z.title() for z in cfg["zone"])} · fino a {_euro(cfg["prezzo_max"])} · '
-              f'almeno {cfg["mq_min"]} mq e {cfg["locali_min"]} locali · dal {cfg.get("piano_minimo", 1)}° piano'
-              f'{", non ultimo piano" if cfg.get("escludi_ultimo_piano") else ""}'
-              f'{", con ascensore" if cfg.get("richiedi_ascensore") else ""}')
     try:
         agg = datetime.fromisoformat(stato.get("ultimo_controllo", "")).strftime("%d/%m/%Y alle %H:%M")
     except ValueError:
@@ -390,8 +386,7 @@ def scrivi_pagina(stato, cfg, percorso: Path, posizioni=None):
 <body>
 <header>
   <h1>🏠 Case a Bari</h1>
-  <p class="sotto">Aggiornata il {e(agg)} · si aggiorna ogni ora dalle 7 alle 23</p>
-  <p class="sotto">{e(filtri)}</p>
+  <p class="sotto">Aggiornata il {e(agg)}</p>
   <details class="mappa"><summary>🗺️ Mappa delle case</summary><div id="mappa"></div>
     <div class="legenda">🟢 disponibile · 🟡 preferita · 🔴 non più disponibile · cerchio tratteggiato = posizione approssimativa (centro del quartiere)</div>
   </details>
