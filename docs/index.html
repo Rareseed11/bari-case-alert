@@ -73,8 +73,8 @@ button.mostra { font:inherit; color:var(--tenue); background:none; border:none; 
 <body>
 <header>
   <h1>🏠 Case a Bari</h1>
-  <p class="sotto">Aggiornata il 15/12/2026 alle 12:31</p>
-  
+  <p class="sotto">Aggiornata il 15/12/2026 alle 12:40</p>
+  <p class="lista"><button id="lista-btn" class="chip">👥 Lista condivisa</button> <span id="lista-stato" class="sotto"></span></p>
   <details class="mappa"><summary>🗺️ Mappa delle case</summary><div id="mappa"></div>
     <div class="legenda">🟢 disponibile · 🟡 preferita · 🔴 non più disponibile · cerchio tratteggiato = posizione approssimativa (centro del quartiere)</div>
   </details>
@@ -776,6 +776,84 @@ document.querySelector('details.mappa').addEventListener('toggle', ev => {
   aggiornaMappa();
 });
 disponi();
+</script>
+<script type="module">
+// Lista condivisa: preferite e scartate salvate su Firebase (Firestore) nel
+// documento liste/<codice>. Il codice lo sceglie chi usa la lista e resta nel
+// browser: non è scritto nella pagina.
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, serverTimestamp }
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const db = getFirestore(initializeApp({"apiKey": "AIzaSyBuK4fi_Flt5vYWPZMILuZRf42qhFlKT_I", "authDomain": "case-bari.firebaseapp.com", "projectId": "case-bari", "storageBucket": "case-bari.firebasestorage.app", "messagingSenderId": "575137195907", "appId": "1:575137195907:web:36ed0749a54026d7e4f8b6"}));
+const btn = document.getElementById('lista-btn'), stato = document.getElementById('lista-stato');
+let rif = null, stop = null;
+const scrivi = (t, errore) => { stato.textContent = t; stato.classList.toggle('errore', !!errore); };
+
+async function collega(codice) {
+  if (stop) stop();
+  rif = doc(db, 'liste', codice);
+  scrivi('Collegamento…');
+  try {
+    const d = await getDoc(rif);
+    const p = [...preferite], s = [...scartate];
+    if (!d.exists()) {
+      await setDoc(rif, { preferite: p, scartate: s, aggiornato: serverTimestamp() });
+    } else if (p.length || s.length) {
+      // le scelte già fatte su questo telefono si aggiungono alla lista
+      const agg = { aggiornato: serverTimestamp() };
+      if (p.length) agg.preferite = arrayUnion(...p);
+      if (s.length) agg.scartate = arrayUnion(...s);
+      await updateDoc(rif, agg);
+    }
+    stop = onSnapshot(rif, x => {
+      const v = x.data() || {};
+      window.applicaLista(v.preferite, v.scartate);
+      scrivi('👥 Lista condivisa attiva');
+    }, e => scrivi('⚠️ Lista condivisa non raggiungibile', true));
+    localStorage.setItem('codice-lista', codice);
+    btn.textContent = '👥 Lista condivisa ✓';
+  } catch (e) {
+    console.error(e);
+    scrivi('⚠️ Codice non valido o lista non raggiungibile', true);
+    rif = null;
+  }
+}
+
+window.inviaModifiche = async modifiche => {
+  if (!rif) return;
+  const agg = { aggiornato: serverTimestamp() };
+  for (const [lista, id, aggiungi] of modifiche) agg[lista] = aggiungi ? arrayUnion(id) : arrayRemove(id);
+  try { await updateDoc(rif, agg); } catch (e) { scrivi('⚠️ Modifica non salvata online', true); }
+};
+
+btn.addEventListener('click', async () => {
+  const attuale = localStorage.getItem('codice-lista');
+  if (attuale && rif) {
+    const scelta = prompt('Lista condivisa attiva.\n\nScrivi 1 per invitare qualcuno (copia il link con il codice)\nScrivi 2 per scollegare questo telefono', '1');
+    if (scelta === '1') {
+      const link = location.origin + location.pathname + '#lista=' + encodeURIComponent(attuale);
+      if (navigator.share) navigator.share({ title: 'Case a Bari', text: 'La nostra lista di case', url: link }).catch(() => {});
+      else { await navigator.clipboard.writeText(link); alert('Link copiato: mandalo solo a chi deve vedere la lista.'); }
+    } else if (scelta === '2') {
+      if (stop) stop(); rif = null; localStorage.removeItem('codice-lista');
+      btn.textContent = '👥 Lista condivisa'; scrivi('');
+    }
+    return;
+  }
+  const codice = (prompt('Codice della lista condivisa (almeno 12 caratteri, uguale per tutti quelli che la usano):', '') || '').trim();
+  if (!codice) return;
+  if (codice.length < 12) { alert('Il codice deve avere almeno 12 caratteri.'); return; }
+  collega(codice);
+});
+
+// collegamento automatico: da un link di invito (#lista=...) o dal codice già salvato
+const dalLink = new URLSearchParams(location.hash.slice(1)).get('lista');
+if (dalLink && dalLink.length >= 12) {
+  history.replaceState(null, '', location.pathname);   // il codice non resta nella barra degli indirizzi
+  collega(dalLink);
+} else if (localStorage.getItem('codice-lista')) {
+  collega(localStorage.getItem('codice-lista'));
+}
 </script>
 </body>
 </html>
