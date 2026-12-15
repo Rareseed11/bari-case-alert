@@ -367,8 +367,25 @@
    "visto_il": "2026-12-15"
   },
   "gabetti:3339470": {
+   "assente": 0,
+   "info": {
+    "ascensore": true,
+    "fonte": "gabetti",
+    "foto": "https://api.gabettigroup.com/images-web/immobili/2/1743/3339470/884005f0-f905-4b30-9a82-14653a900e99_w.webp",
+    "impronta": "215k-110mq-p3",
+    "indirizzo": "VIA MARESCIALLO VITTORIO MAGGIORE B7",
+    "locali": 4,
+    "mq": 110,
+    "piano": "Terzo",
+    "prezzo": 215000,
+    "titolo": "Appartamento in VIA MARESCIALLO VITTORIO MAGGIORE B7, Bari",
+    "url": "https://www.gabetti.it/vendita/bari/appartamento/3339470",
+    "zona": "japigia",
+    "zona_stimata": true
+   },
    "notificato": true,
    "prezzo": 215000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -583,8 +600,25 @@
    "visto_il": "2026-12-15"
   },
   "gabetti:3398017": {
+   "assente": 0,
+   "info": {
+    "ascensore": true,
+    "fonte": "gabetti",
+    "foto": "https://api.gabettigroup.com/images-web/immobili/2/1743/3398017/9436100a-1f59-4b1a-bffc-dbe52309c8c7_w.webp",
+    "impronta": "205k-90mq-p3",
+    "indirizzo": "VIALE JAPIGIA 46",
+    "locali": 3,
+    "mq": 90,
+    "piano": "Terzo",
+    "prezzo": 205000,
+    "titolo": "Appartamento in VIALE JAPIGIA 46, Bari",
+    "url": "https://www.gabetti.it/vendita/bari/appartamento/3398017",
+    "zona": "",
+    "zona_stimata": true
+   },
    "notificato": true,
    "prezzo": 205000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -835,8 +869,25 @@
    "visto_il": "2026-12-15"
   },
   "iconacasa:31986": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "iconacasa",
+    "foto": "https://www.iconacasa.com/media/com_iproperty/pictures/via-gaetano-postiglione-bari_we6pc802r59ss0fm.jpg",
+    "impronta": "230k-95mq",
+    "indirizzo": "Via Gaetano Postiglione",
+    "locali": 3,
+    "mq": 95,
+    "piano": "",
+    "prezzo": 230000,
+    "titolo": "Appartamento - AMPIO TRIVANI IN VENDITA LIBERO SUBITO IN VIA POSTIGLIONE!",
+    "url": "https://www.iconacasa.com/index.php/opportunita/property/31986-bari-san-pasquale-vendita-appartamento-via-gaetano-postiglione",
+    "zona": "San Pasquale",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 230000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -919,8 +970,25 @@
    "visto_il": "2026-12-15"
   },
   "iconacasa:35715": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "iconacasa",
+    "foto": "https://www.iconacasa.com/media/com_iproperty/pictures/via-re-david-giuseppe-bari_0ceqgknoc4z6e875.jpg",
+    "impronta": "220k-125mq",
+    "indirizzo": "",
+    "locali": 4,
+    "mq": 125,
+    "piano": "",
+    "prezzo": 220000,
+    "titolo": "Appartamento - AMPIO QUADRIVANI CON TERRAZZINO!",
+    "url": "https://www.iconacasa.com/index.php/opportunita/property/35715-bari-san-pasquale-vendita-appartamento",
+    "zona": "San Pasquale",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 220000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -997,8 +1065,27 @@
    "visto_il": "2026-12-15"
   },
   "iconacasa:38049": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "iconacasa",
+    "foto": "https://www.iconacasa.com/media/com_iproperty/pictures/via-giuseppe-zanardelli-bari_76em1rgrwmf56sdm.jpg",
+    "impronta": "210k-87mq",
+    "indirizzo": "",
+    "locali": 3,
+    "mq": 87,
+    "piano": "",
+    "prezzo": 210000,
+    "titolo": "Appartamento - TRIVANI LIBERO SUBITO CON CANTINA E POSTO AUTO",
+    "url": "https://www.iconacasa.com/index.php/opportunita/property/38049-bari-san-pasquale-vendita-appartamento",
+    "zona": "San Pasquale",
+    "zona_stimata": false
+   },
+   "motivo": "venduta",
+   "non_disponibile": "2026-12-15",
    "notificato": true,
    "prezzo": 210000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -1621,8 +1708,25 @@
    "visto_il": "2026-12-15"
   },
   "iconacasa:46567": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "iconacasa",
+    "foto": "https://www.iconacasa.com/media/com_iproperty/pictures/viale-concilio-vaticano-ii-bari_azx4pagdwk5yadl1.jpg",
+    "impronta": "225k-90mq",
+    "indirizzo": "",
+    "locali": 3,
+    "mq": 90,
+    "piano": "",
+    "prezzo": 225000,
+    "titolo": "Appartamento - Ampio e luminoso 3 vani, doppia esposizione, con ascensore.",
+    "url": "https://www.iconacasa.com/index.php/opportunita/property/46567-bari-poggiofranco-vendita-appartamento",
+    "zona": "Poggiofranco",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 225000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -1639,8 +1743,25 @@
    "visto_il": "2026-12-15"
   },
   "iconacasa:46660": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "iconacasa",
+    "foto": "https://www.iconacasa.com/media/com_iproperty/pictures/via-giovanni-modugno-bari_lvifb4oh74y2wj44.jpg",
+    "impronta": "198k-95mq",
+    "indirizzo": "",
+    "locali": 3,
+    "mq": 95,
+    "piano": "",
+    "prezzo": 198000,
+    "titolo": "Appartamento - Ampio 3 vani, doppia esposizione, con ascensore e cantinola.",
+    "url": "https://www.iconacasa.com/index.php/opportunita/property/46660-bari-poggiofranco-vendita-appartamento",
+    "zona": "Poggiofranco",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 198000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -1837,8 +1958,25 @@
    "visto_il": "2026-12-15"
   },
   "professionecasa:3236278": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "professionecasa",
+    "foto": "https://media.professionecasa.it/getImage.ashx?f=29/e615a576-57ff-4585-8582-f415fc5750e7-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
+    "impronta": "205k-105mq",
+    "indirizzo": "VIA UNITA' D'ITALIA, 48E - Bari (BA)",
+    "locali": 4,
+    "mq": 105,
+    "piano": "",
+    "prezzo": 205000,
+    "titolo": "Appartamento in vendita  a Bari",
+    "url": "https://www.professionecasa.it/appartamento/vendita/bari/3236278",
+    "zona": "",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 205000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -1849,8 +1987,25 @@
    "visto_il": "2026-12-15"
   },
   "professionecasa:3276187": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "professionecasa",
+    "foto": "https://media.professionecasa.it/getImage.ashx?f=29/a2f9f50d-3d02-465d-b415-1c9bebcbba34-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
+    "impronta": "215k-110mq",
+    "indirizzo": "VIA GIUSSO - Bari (BA)",
+    "locali": 3,
+    "mq": 110,
+    "piano": "",
+    "prezzo": 215000,
+    "titolo": "Appartamento in vendita  a Bari",
+    "url": "https://www.professionecasa.it/appartamento/vendita/bari/3276187",
+    "zona": "",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 215000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -1867,8 +2022,25 @@
    "visto_il": "2026-12-15"
   },
   "professionecasa:3302536": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "professionecasa",
+    "foto": "https://media.professionecasa.it/getImage.ashx?f=29/cf2ec7f9-1dc0-42e7-8057-34d4c8612275-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
+    "impronta": "150k-85mq",
+    "indirizzo": "VIA CASTROMEDIANO - Bari (BA)",
+    "locali": 3,
+    "mq": 85,
+    "piano": "",
+    "prezzo": 150000,
+    "titolo": "Appartamento in vendita  a Bari",
+    "url": "https://www.professionecasa.it/appartamento/vendita/bari/3302536",
+    "zona": "",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 150000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -1939,8 +2111,25 @@
    "visto_il": "2026-12-15"
   },
   "professionecasa:3336929": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "professionecasa",
+    "foto": "https://media.professionecasa.it/getImage.ashx?f=260/d8a50104-b3b5-414c-9812-38f1de6dc7ea-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
+    "impronta": "228k-105mq",
+    "indirizzo": "Viale Antonio Salandra, 5 - Bari (BA)",
+    "locali": 4,
+    "mq": 105,
+    "piano": "",
+    "prezzo": 228000,
+    "titolo": "Appartamento in vendita  a Bari",
+    "url": "https://www.professionecasa.it/appartamento/vendita/bari/3336929",
+    "zona": "",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 228000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -1957,8 +2146,25 @@
    "visto_il": "2026-12-15"
   },
   "professionecasa:3344605": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "professionecasa",
+    "foto": "https://media.professionecasa.it/getImage.ashx?f=260/831e1cd8-fc78-41fe-aae0-303b87dea77a-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
+    "impronta": "218k-110mq",
+    "indirizzo": "via pasubio, 39 - Bari (BA)",
+    "locali": 3,
+    "mq": 110,
+    "piano": "",
+    "prezzo": 218000,
+    "titolo": "Appartamento in vendita  a Bari",
+    "url": "https://www.professionecasa.it/appartamento/vendita/bari/3344605",
+    "zona": "",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 218000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -1969,8 +2175,25 @@
    "visto_il": "2026-12-15"
   },
   "professionecasa:3389020": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "professionecasa",
+    "foto": "https://media.professionecasa.it/getImage.ashx?f=345/2cd679ff-1057-4617-b385-aac9969833a3-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
+    "impronta": "190k-110mq",
+    "indirizzo": "Via Archimede, 8 - Bari (BA)",
+    "locali": 4,
+    "mq": 110,
+    "piano": "",
+    "prezzo": 190000,
+    "titolo": "Appartamento in vendita  a Bari",
+    "url": "https://www.professionecasa.it/appartamento/vendita/bari/3389020",
+    "zona": "",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 190000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2005,8 +2228,25 @@
    "visto_il": "2026-12-15"
   },
   "professionecasa:594030": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "professionecasa",
+    "foto": "https://media.professionecasa.it/getImage.ashx?f=29/9b0a99b0-a3b3-4e07-ad4b-bb2029f8734f-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
+    "impronta": "105k-77mq",
+    "indirizzo": "VIA CASTROMEDIANO - Bari (BA)",
+    "locali": 3,
+    "mq": 77,
+    "piano": "",
+    "prezzo": 105000,
+    "titolo": "Appartamento in vendita  a Bari",
+    "url": "https://www.professionecasa.it/appartamento/vendita/bari/594030",
+    "zona": "",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 105000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2113,8 +2353,25 @@
    "visto_il": "2026-12-15"
   },
   "remax:20031106-201": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1097834/29cfb74d16a7.jpg",
+    "impronta": "165k-127mq-p2",
+    "indirizzo": "Via Giustino Fortunato 2",
+    "locali": 4,
+    "mq": 127,
+    "piano": "2° piano",
+    "prezzo": 165000,
+    "titolo": "Appartamento in vendita a Bari, S. Pasquale",
+    "url": "https://acquachiara.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-20031106-201",
+    "zona": "S. Pasquale",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 165000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2131,8 +2388,25 @@
    "visto_il": "2026-12-15"
   },
   "remax:20031118-2135": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1047332/70fe84f07141.jpg",
+    "impronta": "170k-101mq-p2",
+    "indirizzo": "Via Giovanni Modugno 25",
+    "locali": 3,
+    "mq": 101,
+    "piano": "2° piano",
+    "prezzo": 170000,
+    "titolo": "Appartamento in vendita a Bari, Poggiofranco",
+    "url": "https://acquachiara.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-20031118-2135",
+    "zona": "Poggiofranco",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 170000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2173,14 +2447,48 @@
    "visto_il": "2026-12-15"
   },
   "remax:21260132-222": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1090501/55218deca3ea.jpg",
+    "impronta": "195k-108mq-p4",
+    "indirizzo": "Via Mauro Amoruso 62/7",
+    "locali": 3,
+    "mq": 108,
+    "piano": "4° piano",
+    "prezzo": 195000,
+    "titolo": "Appartamento in vendita a Bari, Poggiofranco",
+    "url": "https://stella-polare.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-21260132-222",
+    "zona": "Poggiofranco",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 195000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
   "remax:21260132-223": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1090502/94c6cc2b62bb.jpg",
+    "impronta": "216k-120mq-p2",
+    "indirizzo": "Via Mauro Amoruso 62/7",
+    "locali": 3,
+    "mq": 120,
+    "piano": "2° piano",
+    "prezzo": 216000,
+    "titolo": "Appartamento in vendita a Bari, Poggiofranco",
+    "url": "https://stella-polare.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-21260132-223",
+    "zona": "Poggiofranco",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 216000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2197,14 +2505,48 @@
    "visto_il": "2026-12-15"
   },
   "remax:21260132-228": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1092057/849565ecd995.jpg",
+    "impronta": "152k-84mq-p4",
+    "indirizzo": "Via Mauro Amoruso 62/7",
+    "locali": 3,
+    "mq": 84,
+    "piano": "4° piano",
+    "prezzo": 152000,
+    "titolo": "Appartamento in vendita a Bari, Poggiofranco",
+    "url": "https://stella-polare.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-21260132-228",
+    "zona": "Poggiofranco",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 152000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
   "remax:21260132-230": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1096387/3182bdeb0421.jpg",
+    "impronta": "216k-120mq-p5",
+    "indirizzo": "Via Mauro Amoruso 62/7",
+    "locali": 3,
+    "mq": 120,
+    "piano": "5° piano",
+    "prezzo": 216000,
+    "titolo": "Appartamento in vendita a Bari, Poggiofranco",
+    "url": "https://stella-polare.remax.it/vendita-appartamento/bari/poggiofranco-santa-caterina-21260132-230",
+    "zona": "Poggiofranco",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 216000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2227,8 +2569,25 @@
    "visto_il": "2026-12-15"
   },
   "remax:21260224-391": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1059826/842dedfb6548.jpg",
+    "impronta": "138k-99mq-p1",
+    "indirizzo": "Via Raffaele Bovio 9",
+    "locali": 3,
+    "mq": 99,
+    "piano": "1° piano",
+    "prezzo": 138000,
+    "titolo": "Appartamento in vendita a Bari, S. Pasquale",
+    "url": "https://stella-polare.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-21260224-391",
+    "zona": "S. Pasquale",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 138000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2293,8 +2652,25 @@
    "visto_il": "2026-12-15"
   },
   "remax:36681064-189": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1074076/dea74c92c75e.jpg",
+    "impronta": "220k-118mq-p5",
+    "indirizzo": "Via Colonnello Lorenzo D'avanzo 3",
+    "locali": 4,
+    "mq": 118,
+    "piano": "5° piano",
+    "prezzo": 220000,
+    "titolo": "Appartamento in vendita a Bari, Japigia",
+    "url": "https://oltre.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-36681064-189",
+    "zona": "Japigia",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 220000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2329,14 +2705,48 @@
    "visto_il": "2026-12-15"
   },
   "remax:41091007-276": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1096093/c1bf1eb16aa1.jpg",
+    "impronta": "155k-90mq-p1",
+    "indirizzo": "Viale Japigia 81/A",
+    "locali": 3,
+    "mq": 90,
+    "piano": "1° piano",
+    "prezzo": 155000,
+    "titolo": "Appartamento in vendita a Bari, Japigia",
+    "url": "https://stella-polare.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-41091007-276",
+    "zona": "Japigia",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 155000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
   "remax:41091009-215": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1075878/f46f40f93b24.jpg",
+    "impronta": "220k-115mq-p1",
+    "indirizzo": "Via Colonnello Lorenzo D'avanzo 1",
+    "locali": 4,
+    "mq": 115,
+    "piano": "1° piano",
+    "prezzo": 220000,
+    "titolo": "Appartamento in vendita a Bari, Japigia",
+    "url": "https://stella-polare.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-41091009-215",
+    "zona": "Japigia",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 220000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2365,26 +2775,94 @@
    "visto_il": "2026-12-15"
   },
   "remax:45031026-18": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1060041/0557c52c6dd6.jpg",
+    "impronta": "165k-127mq-p5",
+    "indirizzo": "",
+    "locali": 4,
+    "mq": 127,
+    "piano": "5° piano",
+    "prezzo": 165000,
+    "titolo": "Appartamento in vendita a Bari, Japigia",
+    "url": "https://west.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-45031026-18",
+    "zona": "Japigia",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 165000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
   "remax:45031035-2": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1077178/10b6a43c2309.jpg",
+    "impronta": "145k-85mq-p1",
+    "indirizzo": "Via Nizza 66",
+    "locali": 3,
+    "mq": 85,
+    "piano": "1° piano",
+    "prezzo": 145000,
+    "titolo": "Appartamento in vendita a Bari, S. Pasquale",
+    "url": "https://west.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-45031035-2",
+    "zona": "S. Pasquale",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 145000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
   "remax:45031037-3": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1097865/02e2fc2169cd.jpg",
+    "impronta": "147k-100mq-p2",
+    "indirizzo": "Via Antonio De Ferraris 20",
+    "locali": 3,
+    "mq": 100,
+    "piano": "2° piano",
+    "prezzo": 147000,
+    "titolo": "Appartamento in vendita a Bari, Picone",
+    "url": "https://west.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-45031037-3",
+    "zona": "Picone",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 147000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
   "remax:53011001-11": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1078585/c79ee6ff7148.jpg",
+    "impronta": "220k-96mq-p3",
+    "indirizzo": "",
+    "locali": 3,
+    "mq": 96,
+    "piano": "3° piano",
+    "prezzo": 220000,
+    "titolo": "Appartamento in vendita a Bari, Picone",
+    "url": "https://property.remax.it/vendita-appartamento/bari/picone-carrassi-san-pasquale-mungivacca-53011001-11",
+    "zona": "Picone",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 220000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2557,8 +3035,25 @@
    "visto_il": "2026-12-15"
   },
   "tecnocasa:61231140": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "tecnocasa",
+    "foto": "https://cdn-media.medialabtc.it/it/agencies/bacc6/estates/61231140/images/65253529/gallery_media.jpeg",
+    "impronta": "230k-114mq",
+    "indirizzo": "Bari, Via Papa Giovanni Paolo I",
+    "locali": 4,
+    "mq": 114,
+    "piano": "",
+    "prezzo": 230000,
+    "titolo": "Quadrilocale in vendita",
+    "url": "https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61231140.html",
+    "zona": "Poggiofranco",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 230000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2569,8 +3064,25 @@
    "visto_il": "2026-12-15"
   },
   "tecnocasa:61236043": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "tecnocasa",
+    "foto": "https://cdn-media.medialabtc.it/it/agencies/bacv4/estates/61236043/images/65292686/gallery_media.jpeg",
+    "impronta": "180k-93mq",
+    "indirizzo": "Bari, Via Maria Cristina di Savoia",
+    "locali": 3,
+    "mq": 93,
+    "piano": "",
+    "prezzo": 180000,
+    "titolo": "Trilocale in vendita",
+    "url": "https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61236043.html",
+    "zona": "San Pasquale",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 180000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2629,8 +3141,25 @@
    "visto_il": "2026-12-15"
   },
   "tecnocasa:61246408": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "tecnocasa",
+    "foto": "https://cdn-media.medialabtc.it/it/agencies/bace3/estates/61246408/images/65614302/gallery_media.jpeg",
+    "impronta": "227k-120mq",
+    "indirizzo": "Bari, Via Arturo Toscanini",
+    "locali": 4,
+    "mq": 120,
+    "piano": "",
+    "prezzo": 227000,
+    "titolo": "Quadrilocale in vendita",
+    "url": "https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61246408.html",
+    "zona": "Japigia",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 227000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2803,8 +3332,25 @@
    "visto_il": "2026-12-15"
   },
   "tecnocasa:61271298": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "tecnocasa",
+    "foto": "https://cdn-media.medialabtc.it/it/agencies/bacv4/estates/61271298/images/66350135/gallery_media.jpeg",
+    "impronta": "195k-100mq",
+    "indirizzo": "Bari, Via Francesco Lattanzio",
+    "locali": 3,
+    "mq": 100,
+    "piano": "",
+    "prezzo": 195000,
+    "titolo": "Trilocale in vendita",
+    "url": "https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61271298.html",
+    "zona": "San Pasquale",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 195000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2845,8 +3391,25 @@
    "visto_il": "2026-12-15"
   },
   "tecnocasa:61284203": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "tecnocasa",
+    "foto": "https://cdn-media.medialabtc.it/it/agencies/bacv4/estates/61284203/images/66728908/gallery_media.jpeg",
+    "impronta": "210k-95mq",
+    "indirizzo": "Bari, Via Michele de Napoli",
+    "locali": 3,
+    "mq": 95,
+    "piano": "",
+    "prezzo": 210000,
+    "titolo": "Trilocale in vendita",
+    "url": "https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61284203.html",
+    "zona": "San Pasquale",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 210000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -2995,8 +3558,27 @@
    "visto_il": "2026-12-15"
   },
   "tecnocasa:61305263": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "tecnocasa",
+    "foto": "https://cdn-media.medialabtc.it/it/agencies/bacv5/estates/61305263/images/67358014/gallery_media.jpeg",
+    "impronta": "198k-100mq",
+    "indirizzo": "Bari, Via Andrea Gabrieli",
+    "locali": 3,
+    "mq": 100,
+    "piano": "",
+    "prezzo": 198000,
+    "titolo": "Trilocale in vendita",
+    "url": "https://www.tecnocasa.it/vendita/appartamenti/bari/bari/61305263.html",
+    "zona": "Parco Due Giugno",
+    "zona_stimata": false
+   },
+   "motivo": "in trattativa",
+   "non_disponibile": "2026-12-15",
    "notificato": true,
    "prezzo": 198000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -3655,6 +4237,7 @@
    "visto_il": "2026-12-15"
   },
   "vistocasa:10548": {
+   "assente": 1,
    "notificato": true,
    "prezzo": 215000,
    "trovato_il": "2026-12-14",
@@ -3667,8 +4250,25 @@
    "visto_il": "2026-12-15"
   },
   "vistocasa:10551": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "vistocasa",
+    "foto": "https://www.vistocasa.com/immobili/fotoimmobile10551/1.jpeg",
+    "impronta": "230k-113mq-p2",
+    "indirizzo": "",
+    "locali": 3,
+    "mq": 113,
+    "piano": "2",
+    "prezzo": 230000,
+    "titolo": "Bari San Pasquale Alta - APPARTAMENTO 3 VANI in Vendita",
+    "url": "https://www.vistocasa.com/it/immobile.aspx?ArticoliId=10551",
+    "zona": "Bari San Pasquale Alta",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 230000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -4345,8 +4945,25 @@
    "visto_il": "2026-12-14"
   },
   "vistocasa:9646": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "vistocasa",
+    "foto": "https://www.vistocasa.com/immobili/fotoimmobile9646/1.jpeg",
+    "impronta": "223k-102mq-p1",
+    "indirizzo": "",
+    "locali": 3,
+    "mq": 102,
+    "piano": "1",
+    "prezzo": 223000,
+    "titolo": "Bari San Pasquale Alta - APPARTAMENTO 3 VANI in Vendita",
+    "url": "https://www.vistocasa.com/it/immobile.aspx?ArticoliId=9646",
+    "zona": "Bari San Pasquale Alta",
+    "zona_stimata": false
+   },
    "notificato": true,
    "prezzo": 223000,
+   "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -4585,5 +5202,5 @@
   "230k-114mq-p5": "tecnocasa:61231140",
   "230k-95mq-p6": "iconacasa:31986"
  },
- "ultimo_controllo": "2026-12-15T11:05:25"
+ "ultimo_controllo": "2026-12-15T11:15:30"
 }
