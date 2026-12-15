@@ -2003,6 +2003,12 @@
    "trovato_il": "2026-12-15",
    "visto_il": "2026-12-15"
   },
+  "iconacasa:48053": {
+   "notificato": false,
+   "prezzo": 175000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "iconacasa:6621": {
    "notificato": false,
    "prezzo": 119000,
@@ -4202,6 +4208,12 @@
    "trovato_il": "2026-12-15",
    "visto_il": "2026-12-15"
   },
+  "vistocasa:10172": {
+   "notificato": false,
+   "prezzo": 180000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:10173": {
    "notificato": false,
    "prezzo": 49000,
@@ -4594,7 +4606,7 @@
   },
   "vistocasa:10495": {
    "notificato": false,
-   "prezzo": 175000,
+   "prezzo": 155000,
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-15"
   },
@@ -5248,6 +5260,12 @@
    "trovato_il": "2026-12-15",
    "visto_il": "2026-12-15"
   },
+  "vistocasa:10651": {
+   "notificato": false,
+   "prezzo": 199000,
+   "trovato_il": "2026-12-15",
+   "visto_il": "2026-12-15"
+  },
   "vistocasa:1877": {
    "notificato": false,
    "prezzo": 35000,
@@ -5837,5 +5855,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-15T19:02:48"
+ "ultimo_controllo": "2026-12-15T20:02:43"
 }
