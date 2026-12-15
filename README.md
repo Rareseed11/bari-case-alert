@@ -37,13 +37,22 @@ terra. Se manca solo l'ascensore, l'annuncio arriva con l'avviso
 siti, ricevi **un solo messaggio** con tutti i link. Se un annuncio già visto
 **abbassa il prezzo**, ricevi un messaggio "📉 prezzo ribassato".
 
-**Pagina web con tutte le case:** a ogni controllo il bot aggiorna
-`docs/index.html`, pubblicata con GitHub Pages
-(https://rareseed11.github.io/bari-case-alert/). Mostra con foto le case
-segnalate ancora disponibili e, a parte, quelle **non più disponibili**
-(tolte dal sito per 3 controlli di fila, oppure con la scritta "VENDUTO" /
-"TRATTATIVA" comparsa sulla foto, ricontrollata una volta al giorno). Su
-Telegram arrivano solo le case nuove e i ribassi di prezzo.
+**Pagina web con tutte le case:** https://rareseed11.github.io/bari-case-alert/
+(GitHub Pages, cartella `docs/`), aggiornata a ogni controllo e subito dopo
+ogni modifica al codice o a `config.json`. Contiene:
+- **NEWS**: le case degli ultimi 3 giorni, poi tutte le altre disponibili;
+- **⭐ preferite e ✕ scartate**: salvate solo sul telefono/browser che usi;
+- **filtri per quartiere e ordinamento** (più recenti, prezzo, €/mq);
+- **segnali**: 📉 ribasso di prezzo, 💰 prezzo buono (€/mq almeno il 10% sotto
+  la media del quartiere), ⚠️ piano o ascensore da verificare;
+- **mappa** (OpenStreetMap): posizione dalle coordinate del sito o
+  dall'indirizzo (salvate in `data/coordinate.json`); se manca, centro del
+  quartiere (cerchio tratteggiato);
+- **non più disponibili**: case tolte dal sito per 3 controlli di fila o con
+  la scritta "VENDUTO" / "TRATTATIVA" comparsa sulla foto (ricontrollata una
+  volta al giorno).
+
+Su Telegram arrivano solo le case nuove e i ribassi di prezzo.
 
 ---
 
