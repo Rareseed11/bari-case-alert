@@ -14,7 +14,8 @@ QUARTIERI_NON_VOLUTI = [
 ]
 # Fonti i cui elenchi coprono già solo i quartieri voluti: se il quartiere non
 # è indicato, l'annuncio viene tenuto.
-FONTI_GIA_PER_QUARTIERE = {"tecnocasa", "professionecasa", "remax"}
+# (Per le email: la ricerca salvata sul portale è già limitata alla zona.)
+FONTI_GIA_PER_QUARTIERE = {"tecnocasa", "professionecasa", "remax", "immobiliare", "idealista"}
 
 
 def zona_ok(a: Annuncio, zone_volute: list[str]) -> bool:

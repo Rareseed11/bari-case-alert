@@ -65,6 +65,16 @@ def _corpo_html(msg) -> str:
     return ""
 
 
+def _altro_annuncio(blocco, pid: str) -> bool:
+    """True se il blocco contiene il link di un annuncio diverso da pid
+    (riconosciuto direttamente, senza seguire i redirect)."""
+    for x in blocco.find_all("a", href=True):
+        ric = _riconosci(x["href"])
+        if ric and ric[1] != pid:
+            return True
+    return False
+
+
 def annunci_da_html(corpo: str, sessione: requests.Session, domini_sconosciuti=None) -> list[Annuncio]:
     s = soup(corpo)
     trovati: dict[str, Annuncio] = {}
@@ -86,14 +96,25 @@ def annunci_da_html(corpo: str, sessione: requests.Session, domini_sconosciuti=N
         box = a
         while box.parent is not None and box.parent.name not in ("body", "html", "[document]"):
             testo_padre = box.parent.get_text(" ", strip=True)
-            if len(testo_padre) > 700:
+            if len(testo_padre) > 700 or _altro_annuncio(box.parent, pid):
                 break
             box = box.parent
         testo = box.get_text(" | ", strip=True)
         an = trovati.get(chiave) or Annuncio(fonte=fonte, id=pid, url=url.split("?")[0])
-        titolo = a.get_text(" ", strip=True)
+        titolo = a.get_text(" ", strip=True).replace("\ufeff", "").strip()
         if len(titolo) > len(an.titolo) and not titolo.lower().startswith(("vedi", "scopri", "http")):
             an.titolo = titolo[:120]
+            # "Trilocale via Giovanni Gentile 55I, Japigia, Bari": il quartiere
+            # è la penultima parte, se non è un numero civico
+            parti = [x.strip() for x in titolo.split(",")]
+            if len(parti) >= 3 and parti[-1].lower() == "bari" and not re.search(r"\d", parti[-2]):
+                an.zona = parti[-2]
+        if not an.foto:
+            for img in box.find_all("img", src=True):
+                src = img["src"]
+                if src.startswith("http") and not re.search(r"logo|icon|pixel|track|badge|spacer", src, re.I):
+                    an.foto = src
+                    break
         if an.prezzo is None:
             m = re.search(r"€\s*([\d.]{4,})|([\d.]{5,})\s*€", testo)
             if m:

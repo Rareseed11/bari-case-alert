@@ -6,10 +6,13 @@ import html
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from .common import Annuncio
+from .filtri import filtri_base
 from .notifica import NOMI_FONTI
 
 GIORNI_NON_DISPONIBILI = 30  # per quanto tempo mostrare le case non più disponibili
 GIORNI_NUOVA = 1             # per quanti giorni una casa ha l'etichetta "Nuova" (1 = solo oggi)
+GIORNI_NEWS = 3              # case segnalate negli ultimi N giorni: sezione NEWS in cima
 
 e = html.escape
 
@@ -25,15 +28,39 @@ def _data(iso: str) -> str:
         return ""
 
 
-def _gruppi(stato) -> list[list[tuple[str, dict]]]:
+def _rispetta_filtri(chiave: str, info: dict, cfg) -> bool:
+    """Ricontrolla i filtri attuali: se cambi config.json la pagina si adegua."""
+    if not info:
+        return True
+    a = Annuncio(fonte=info.get("fonte", chiave.split(":")[0]), id=chiave.split(":", 1)[1],
+                 url=info.get("url", ""), titolo=info.get("titolo", ""), zona=info.get("zona", ""),
+                 prezzo=info.get("prezzo"), mq=info.get("mq"), locali=info.get("locali"),
+                 piano=info.get("piano_n"), ascensore=info.get("ascensore"), testo=info.get("testo", ""))
+    return filtri_base(a, cfg)[0]
+
+
+def _gruppi(stato, cfg) -> list[list[tuple[str, dict]]]:
     """Case segnalate, raggruppando lo stesso immobile pubblicato su più siti."""
     gruppi: dict[str, list] = {}
     for chiave, v in stato["annunci"].items():
-        if not v.get("notificato"):
+        if not v.get("notificato") or not _rispetta_filtri(chiave, v.get("info") or {}, cfg):
             continue
         fp = (v.get("info") or {}).get("impronta") or chiave
         gruppi.setdefault(fp, []).append((chiave, v))
     return list(gruppi.values())
+
+
+def _segnalata(gruppo) -> str:
+    """Data (e ora, se nota) in cui la casa è stata segnalata la prima volta."""
+    return min(v.get("segnalata") or v.get("trovato_il", "") for _, v in gruppo)
+
+
+def _quando(iso: str) -> str:
+    try:
+        d = datetime.fromisoformat(iso)
+    except ValueError:
+        return ""
+    return d.strftime("%d/%m alle %H:%M") if "T" in iso else d.strftime("%d/%m")
 
 
 def _scheda(gruppo, disponibile: bool, oggi: date) -> str:
@@ -43,7 +70,7 @@ def _scheda(gruppo, disponibile: bool, oggi: date) -> str:
     i = v.get("info") or {}
     fonte = chiave.split(":")[0]
     titolo = i.get("titolo") or f"Annuncio {NOMI_FONTI.get(fonte, fonte)} n. {chiave.split(':', 1)[1]}"
-    trovata = min(x[1].get("trovato_il", "") for x in gruppo)
+    trovata = _segnalata(gruppo)[:10]
 
     etichette = []
     if disponibile:
@@ -82,7 +109,7 @@ def _scheda(gruppo, disponibile: bool, oggi: date) -> str:
     <h3>{e(titolo)}</h3>
     <p class="dove">📍 {e(dove or '?')}</p>
     <p class="dati">{e(' · '.join(dati))}</p>
-    <p class="trovata">Segnalata il {_data(trovata)}</p>
+    <p class="trovata">Segnalata il {_quando(_segnalata(gruppo))}</p>
     <div class="links">{''.join(link)}</div>
   </div>
 </article>"""
@@ -92,17 +119,23 @@ def scrivi_pagina(stato, cfg, percorso: Path):
     oggi = date.today()
     limite = (oggi - timedelta(days=GIORNI_NON_DISPONIBILI)).isoformat()
     disponibili, via = [], []
-    for g in _gruppi(stato):
+    for g in _gruppi(stato, cfg):
         if any(not v.get("non_disponibile") for _, v in g):
             disponibili.append(g)
         elif max(v.get("non_disponibile", "") for _, v in g) >= limite:
             via.append(g)
 
-    def ordine(g):
+    def ordine(g):  # dalla più recente; a parità, per zona e prezzo
         i = next((v["info"] for _, v in g if v.get("info")), {})
-        return ((i.get("zona") or "zzz").lower(), i.get("prezzo") or 0)
+        return (_segnalata(g), "~" + (i.get("zona") or "").lower(), -(i.get("prezzo") or 0))
 
-    disponibili.sort(key=ordine)
+    disponibili.sort(key=ordine, reverse=True)
+    # NEWS: le case degli ultimi giorni, esclusa la prima infornata (il primo
+    # controllo segnala in un colpo tutte le case già presenti sui siti)
+    primo_giorno = min((v.get("trovato_il", "") for v in stato["annunci"].values()), default="")
+    da = (oggi - timedelta(days=GIORNI_NEWS - 1)).isoformat()
+    news = [g for g in disponibili if _segnalata(g)[:10] >= da and _segnalata(g)[:10] > primo_giorno]
+    altre = [g for g in disponibili if g not in news]
     via.sort(key=lambda g: max(v.get("non_disponibile", "") for _, v in g), reverse=True)
 
     filtri = (f'{", ".join(z.title() for z in cfg["zone"])} · fino a {_euro(cfg["prezzo_max"])} · '
@@ -115,7 +148,9 @@ def scrivi_pagina(stato, cfg, percorso: Path):
         agg = "?"
 
     corpo_via = "".join(_scheda(g, False, oggi) for g in via) or '<p class="vuoto">Nessuna.</p>'
-    corpo_disp = "".join(_scheda(g, True, oggi) for g in disponibili) or '<p class="vuoto">Nessuna casa al momento.</p>'
+    corpo_news = "".join(_scheda(g, True, oggi) for g in news) or \
+        f'<p class="vuoto">Nessuna casa nuova negli ultimi {GIORNI_NEWS} giorni.</p>'
+    corpo_disp = "".join(_scheda(g, True, oggi) for g in altre) or '<p class="vuoto">Nessuna casa al momento.</p>'
     pagina = f"""<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -166,7 +201,9 @@ h3 {{ margin:0; font-size:1rem; font-weight:600; }}
   <p class="sotto">{e(filtri)}</p>
 </header>
 <main>
-  <h2>🟢 Disponibili <span>({len(disponibili)})</span></h2>
+  <h2>🆕 NEWS <span>(ultimi {GIORNI_NEWS} giorni: {len(news)})</span></h2>
+  <div class="griglia">{corpo_news}</div>
+  <h2>🟢 Disponibili <span>({len(altre)})</span></h2>
   <div class="griglia">{corpo_disp}</div>
   <h2>🔴 Non più disponibili <span>({len(via)}, ultimi {GIORNI_NON_DISPONIBILI} giorni)</span></h2>
   <div class="griglia">{corpo_via}</div>

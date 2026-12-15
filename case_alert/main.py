@@ -101,11 +101,11 @@ def raccogli(cfg) -> tuple[list[Annuncio], dict[str, str]]:
 
 def valuta(a: Annuncio, cfg, sessione) -> tuple[bool, str]:
     if a.fonte in FONTI_EMAIL:
-        # La ricerca salvata sul portale ha già applicato i filtri: qui
-        # controlliamo solo il prezzo (se presente) e le parole escluse.
-        if a.prezzo and a.prezzo > cfg["prezzo_max"]:
-            return False, f"prezzo {a.prezzo}"
-        return True, ""
+        # La ricerca salvata sul portale può essere più larga dei nostri
+        # filtri: applichiamo quelli che si possono controllare con i dati
+        # dell'email (prezzo, mq, locali, zona, aste...). Piano e ascensore
+        # nell'email non ci sono.
+        return filtri_base(a, cfg)
     ok, motivo = filtri_base(a, cfg)
     if not ok:
         return ok, motivo
@@ -158,7 +158,7 @@ def info_annuncio(a: Annuncio) -> dict:
     return {"fonte": a.fonte, "url": a.url, "titolo": a.titolo, "zona": a.zona,
             "zona_stimata": a.zona_stimata, "indirizzo": a.indirizzo, "prezzo": a.prezzo,
             "mq": a.mq, "locali": a.locali, "piano": a.piano_testo, "ascensore": a.ascensore,
-            "foto": a.foto, "impronta": impronta(a)}
+            "foto": a.foto, "impronta": impronta(a), "piano_n": a.piano, "testo": a.testo[:300]}
 
 
 def ancora_disponibile(a: Annuncio, cfg, sessione) -> str:
@@ -277,6 +277,7 @@ def esegui(modo: str):
                 v = stato["annunci"].get(g.chiave)
                 if v is not None:
                     v.update(info=info_annuncio(g), ricontrollato_il=oggi, assente=0)
+                    v.setdefault("segnalata", datetime.now().isoformat(timespec="minutes"))
                     v.pop("non_disponibile", None)
                     v.pop("motivo", None)
         inviati += 1
