@@ -69,7 +69,7 @@ def _gruppi(stato, cfg) -> list[list[tuple[str, dict]]]:
     """Case segnalate, raggruppando lo stesso immobile pubblicato su più siti."""
     gruppi: dict[str, list] = {}
     for chiave, v in stato["annunci"].items():
-        if not v.get("notificato") or not _rispetta_filtri(chiave, v.get("info") or {}, cfg):
+        if not v.get("notificato") or v.get("escluso") or not _rispetta_filtri(chiave, v.get("info") or {}, cfg):
             continue
         fp = (v.get("info") or {}).get("impronta") or chiave
         gruppi.setdefault(fp, []).append((chiave, v))

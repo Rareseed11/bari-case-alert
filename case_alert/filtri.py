@@ -1,6 +1,8 @@
 """Applicazione dei filtri di config.json agli annunci."""
 from __future__ import annotations
 
+import re
+
 from .common import Annuncio, normalizza
 
 # Quartieri di Bari confinanti o comunque non richiesti: se il sito indica uno
@@ -33,6 +35,18 @@ def zona_ok(a: Annuncio, zone_volute: list[str]) -> bool:
     return a.fonte in FONTI_GIA_PER_QUARTIERE
 
 
+def _per_parole(testo: str) -> str:
+    # tutti gli apostrofi uguali ("all’asta" = "all'asta"), spazi singoli
+    return normalizza(re.sub(r"[’‘`´]", "'", testo or ""))
+
+
+def parola_esclusa(testo: str, cfg: dict) -> str:
+    """La prima delle parole_escluse di config.json presente nel testo,
+    oppure stringa vuota."""
+    t = _per_parole(testo)
+    return next((p for p in cfg.get("parole_escluse", []) if _per_parole(p) in t), "")
+
+
 def filtri_base(a: Annuncio, cfg: dict) -> tuple[bool, str]:
     """Filtri che si possono applicare con i soli dati dell'elenco."""
     if a.prezzo is None:
@@ -45,10 +59,9 @@ def filtri_base(a: Annuncio, cfg: dict) -> tuple[bool, str]:
         return False, f"{a.locali} locali"
     if not zona_ok(a, [normalizza(z) for z in cfg["zone"]]):
         return False, f"zona '{a.zona}'"
-    testo = normalizza(f"{a.titolo} {a.testo}")
-    for parola in cfg.get("parole_escluse", []):
-        if normalizza(parola) in testo:
-            return False, f"contiene '{parola}'"
+    parola = parola_esclusa(f"{a.titolo} {a.testo}", cfg)
+    if parola:
+        return False, f"contiene '{parola}'"
     esito = filtri_piano(a, cfg, finale=False)
     if not esito[0]:
         return esito

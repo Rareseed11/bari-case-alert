@@ -20,7 +20,7 @@ from pathlib import Path
 
 from .common import Annuncio, leggi_dettaglio_generico, nuova_sessione, scarica, soup
 from .email_avvisi import leggi_email
-from .filtri import filtri_base, filtri_piano, impronta
+from .filtri import filtri_base, filtri_piano, impronta, parola_esclusa
 from .fonti import FONTI, non_disponibile
 from .ocr import foto_non_disponibile
 from .notifica import formatta, invia_telegram
@@ -110,13 +110,17 @@ def valuta(a: Annuncio, cfg, sessione) -> tuple[bool, str]:
     ok, motivo = filtri_base(a, cfg)
     if not ok:
         return ok, motivo
-    if not a.dettaglio_letto and (a.piano is None or a.ascensore is None or a.ultimo_piano is None
-                                  or a.fonte in FONTI_STATO_IN_SCHEDA):
+    if not a.dettaglio_letto:
+        # la scheda si legge sempre: piano, ascensore, stato e la descrizione
+        # completa (es. "nuda proprietà", "immobile all'asta")
         try:
             html = scarica(sessione, a.url).text
         except Exception as e:
             print(f"Scheda non letta, riprovo al prossimo controllo: {a.url} ({e})")
             return None, "scheda non letta"
+        parola = parola_esclusa(soup(html).get_text(" ", strip=True), cfg)
+        if parola:
+            return False, f"descrizione con '{parola}'"
         if a.fonte in FONTI_STATO_IN_SCHEDA and scheda_non_disponibile(html):
             return False, "venduto o in trattativa"
         leggi_dettaglio_generico(a, html)
@@ -170,23 +174,19 @@ def unisci_info(vecchie: dict, nuove: dict) -> dict:
             for k in set(vecchie) | set(nuove)}
 
 
-def completa_dettagli(a: Annuncio, sessione):
-    """Legge piano e ascensore dalla scheda dell'annuncio."""
+def leggi_scheda(a: Annuncio, sessione) -> str:
     try:
-        leggi_dettaglio_generico(a, scarica(sessione, a.url).text)
+        return scarica(sessione, a.url).text
     except Exception as e:
         print(f"Scheda non letta ({a.url}): {e}")
+        return ""
 
 
-def ancora_disponibile(a: Annuncio, cfg, sessione) -> str:
+def ancora_disponibile(a: Annuncio, cfg, sessione, html: str = "") -> str:
     """Ricontrolla una casa già segnalata e ancora sul sito. Restituisce il
     motivo se ora risulta venduta o in trattativa, altrimenti stringa vuota."""
-    if a.fonte in FONTI_STATO_IN_SCHEDA:
-        try:
-            if scheda_non_disponibile(scarica(sessione, a.url).text):
-                return "il sito la segna come venduta o in trattativa"
-        except Exception as e:
-            print(f"Scheda non letta ({a.url}): {e}")
+    if a.fonte in FONTI_STATO_IN_SCHEDA and html and scheda_non_disponibile(html):
+        return "il sito la segna come venduta o in trattativa"
     scritta = scritta_sulla_foto(a, cfg, sessione)
     if scritta:
         return "venduta" if "ND" in scritta else "in trattativa"
@@ -211,11 +211,26 @@ def controlla_case_segnalate(stato, presenti: dict[str, Annuncio], errori, cfg, 
             vecchie = v.get("info") or {}
             # prezzo di quando è stata segnalata: per mostrare i ribassi
             v.setdefault("prezzo_iniziale", vecchie.get("prezzo") or v.get("prezzo"))
-            if v.get("ricontrollato_il") != oggi:
-                v["ricontrollato_il"] = oggi
-                if not (vecchie.get("piano") or a.piano_testo) or a.ascensore is None and vecchie.get("ascensore") is None:
-                    completa_dettagli(a, sessione)
-                motivo = ancora_disponibile(a, cfg, sessione)
+            parole = "|".join(cfg.get("parole_escluse", []))
+            giornaliero = v.get("ricontrollato_il") != oggi
+            if giornaliero or v.get("parole_controllate") != parole:
+                # una volta al giorno, o se è cambiato l'elenco delle parole
+                # escluse: rileggiamo la scheda
+                html = leggi_scheda(a, sessione)
+                if html:
+                    if not (vecchie.get("piano") or a.piano_testo) or \
+                            a.ascensore is None and vecchie.get("ascensore") is None:
+                        leggi_dettaglio_generico(a, html)
+                    parola = parola_esclusa(soup(html).get_text(" ", strip=True), cfg)
+                    if parola:
+                        print(f"Descrizione con '{parola}': tolgo dalla pagina {chiave}")
+                        v["escluso"] = parola
+                    else:
+                        v.pop("escluso", None)
+                    v["parole_controllate"] = parole
+                if giornaliero:
+                    v["ricontrollato_il"] = oggi
+                    motivo = ancora_disponibile(a, cfg, sessione, html)
             v["info"] = unisci_info(vecchie, info_annuncio(a))
         else:
             v["assente"] = v.get("assente", 0) + 1
