@@ -9,7 +9,7 @@ on:
   workflow_dispatch: {}   # pulsante "Run workflow" per avviarlo a mano
 
 permissions:
-  contents: write   # serve per salvare data/visti.json nel repository
+  contents: write   # serve per salvare data/visti.json e la pagina web nel repository
 
 concurrency:
   group: controlla-annunci
@@ -42,6 +42,6 @@ jobs:
         run: |
           git config user.name "case-alert-bot"
           git config user.email "case-alert-bot@users.noreply.github.com"
-          git add data/visti.json
+          git add data/visti.json docs/index.html
           git diff --cached --quiet || git commit -m "Aggiorna annunci visti"
           git push

@@ -37,10 +37,13 @@ terra. Se manca solo l'ascensore, l'annuncio arriva con l'avviso
 siti, ricevi **un solo messaggio** con tutti i link. Se un annuncio già visto
 **abbassa il prezzo**, ricevi un messaggio "📉 prezzo ribassato".
 
-**Case non più disponibili:** se una casa che ti è già stata segnalata viene
-tolta dal sito (per 3 controlli di fila) oppure sulla sua foto compare la
-scritta "VENDUTO" / "TRATTATIVA" (ricontrollata una volta al giorno), ricevi
-un messaggio "❌ Non più disponibile" in risposta all'avviso originale.
+**Pagina web con tutte le case:** a ogni controllo il bot aggiorna
+`docs/index.html`, pubblicata con GitHub Pages
+(https://rareseed11.github.io/bari-case-alert/). Mostra con foto le case
+segnalate ancora disponibili e, a parte, quelle **non più disponibili**
+(tolte dal sito per 3 controlli di fila, oppure con la scritta "VENDUTO" /
+"TRATTATIVA" comparsa sulla foto, ricontrollata una volta al giorno). Su
+Telegram arrivano solo le case nuove e i ribassi di prezzo.
 
 ---
 

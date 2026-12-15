@@ -9,7 +9,7 @@ from pathlib import Path
 from .notifica import NOMI_FONTI
 
 GIORNI_NON_DISPONIBILI = 30  # per quanto tempo mostrare le case non più disponibili
-GIORNI_NUOVA = 2             # per quanti giorni una casa ha l'etichetta "Nuova"
+GIORNI_NUOVA = 1             # per quanti giorni una casa ha l'etichetta "Nuova" (1 = solo oggi)
 
 e = html.escape
 
@@ -130,10 +130,10 @@ def scrivi_pagina(stato, cfg, percorso: Path):
 }}
 * {{ box-sizing:border-box; }}
 body {{ margin:0; font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--sfondo); color:var(--testo); }}
-header, main {{ max-width:1100px; margin:auto; padding:16px; }}
+header, main {{ max-width:1100px; margin:auto; padding:12px 16px; }}
 h1 {{ margin:8px 0 4px; font-size:1.6rem; }}
 .sotto {{ color:var(--tenue); font-size:.9rem; margin:0; }}
-h2 {{ margin:28px 0 12px; font-size:1.2rem; }}
+h2 {{ margin:20px 0 12px; font-size:1.2rem; }}
 h2 span {{ color:var(--tenue); font-weight:normal; }}
 .griglia {{ display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }}
 .casa {{ background:var(--carta); border:1px solid var(--bordo); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }}
