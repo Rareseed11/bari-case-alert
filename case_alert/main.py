@@ -37,6 +37,9 @@ GIORNI_MEMORIA = 120  # dopo quanto dimenticare un annuncio non più presente
 # Dopo quanti controlli di fila senza l'annuncio sul sito una casa già
 # segnalata viene data per non più disponibile (evita falsi allarmi se un
 # sito per una volta mostra un elenco incompleto).
+# cambia quando cambia il modo di riconoscere vendute/trattative: le case in
+# trattativa vengono ricontrollate subito invece di aspettare il giorno dopo
+VERSIONE_VERIFICA = 2
 ASSENZE_PER_AVVISO = 3
 
 
@@ -139,16 +142,15 @@ def valuta(a: Annuncio, cfg, sessione) -> tuple[bool, str]:
     # Le case in trattativa non si scartano: vanno nella sezione "In
     # trattativa" del sito (senza messaggio Telegram) e si ricontrollano ogni
     # giorno. Le vendute invece si scartano.
-    if trattativa:
-        return "trattativa", "in trattativa"
     # Ultimo controllo, solo per chi ha superato tutti i filtri: la scritta
-    # "VENDUTO" / "IN TRATTATIVA" sulla prima foto.
+    # "VENDUTO" / "IN TRATTATIVA" sulla prima foto. Si legge anche quando il
+    # sito dice "in trattativa": a volte la foto è più aggiornata (VENDUTO).
     scritta = scritta_sulla_foto(a, cfg, sessione)
-    if scritta:
-        if scritta_venduta(scritta):
-            print(f"Scritta '{scritta}' sulla foto: scarto {a.url}")
-            return False, f"foto con scritta {scritta}"
-        print(f"Scritta '{scritta}' sulla foto: in trattativa {a.url}")
+    if scritta and scritta_venduta(scritta):
+        print(f"Scritta '{scritta}' sulla foto: scarto {a.url}")
+        return False, f"foto con scritta {scritta}"
+    if scritta or trattativa:
+        print(f"In trattativa: {a.url}")
         return "trattativa", "in trattativa"
     return True, ""
 
@@ -203,13 +205,12 @@ def leggi_scheda(a: Annuncio, sessione) -> str:
 def ancora_disponibile(a: Annuncio, cfg, sessione, html: str = "") -> str:
     """Ricontrolla una casa già segnalata e ancora sul sito. Restituisce il
     motivo se ora risulta venduta o in trattativa, altrimenti stringa vuota."""
-    if a.fonte in FONTI_STATO_IN_SCHEDA and html:
-        stato_scheda = scheda_stato(html)
-        if stato_scheda:
-            return "venduta" if stato_scheda == "venduta" else "in trattativa"
+    stato_scheda = scheda_stato(html) if a.fonte in FONTI_STATO_IN_SCHEDA and html else ""
     scritta = scritta_sulla_foto(a, cfg, sessione)
-    if scritta:
-        return "venduta" if scritta_venduta(scritta) else "in trattativa"
+    if stato_scheda == "venduta" or (scritta and scritta_venduta(scritta)):
+        return "venduta"  # "venduta" vince su "in trattativa"
+    if stato_scheda or scritta:
+        return "in trattativa"
     return ""
 
 
@@ -272,6 +273,7 @@ def controlla_case_segnalate(stato, presenti: dict[str, Annuncio], errori, cfg, 
 
 def segna_trattativa(v: dict, a: Annuncio, oggi: str):
     v.update(prezzo=a.prezzo, trattativa=v.get("trattativa") or oggi, ricontrollato_il=oggi, assente=0,
+             verifica=VERSIONE_VERIFICA,
              info=unisci_info(v.get("info") or {}, info_annuncio(a)))
     v.pop("non_disponibile", None)
     v.pop("motivo", None)
@@ -303,7 +305,7 @@ def esegui(modo: str):
             prec["visto_il"] = oggi
             if prec.get("trattativa"):
                 # una volta al giorno: è ancora in trattativa, venduta o di nuovo libera?
-                if prec.get("ricontrollato_il") == oggi:
+                if prec.get("ricontrollato_il") == oggi and prec.get("verifica") == VERSIONE_VERIFICA:
                     continue
                 ok, motivo = valuta(a, cfg, sessione)
                 if ok is None:
