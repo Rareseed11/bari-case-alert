@@ -205,6 +205,7 @@ def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni, primo_gior
     <div class="nota">
       <div class="nota-vista"><p class="nota-testo"></p><span class="nota-autore"></span></div>
       <div class="nota-modifica"><textarea maxlength="1000" rows="3" placeholder="Scrivi una nota, la vedranno tutti quelli della lista"></textarea>
+        <p class="nota-errore"></p>
         <div class="nota-tasti"><button class="nota-annulla">Annulla</button><button class="nota-salva">Salva</button></div></div>
       <button class="nota-apri">{ICO_MATITA}<span>Aggiungi nota</span></button>
     </div>
@@ -316,6 +317,8 @@ body.connesso .nota { display:block; }
 .nota.aperta .nota-apri, .nota.aperta .nota-vista { display:none; }
 .nota textarea { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:10px 12px; border-radius:12px;
                  border:1px solid var(--linea); background:var(--carta); color:var(--testo); resize:vertical; }
+.nota-errore { margin:6px 0 0; font-size:.8rem; color:var(--rosso); }
+.nota-errore:empty { display:none; }
 .nota-tasti { display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }
 .nota button { font:inherit; font-size:.82rem; font-weight:600; border-radius:999px; padding:7px 14px; cursor:pointer;
                border:1px solid var(--linea); background:var(--carta); color:var(--testo); }
@@ -403,16 +406,21 @@ document.addEventListener('click', ev => {
   } else if (c && b.classList.contains('nota-apri')) {
     const box = c.querySelector('.nota'), ta = box.querySelector('textarea');
     ta.value = (note[c.dataset.id] || {}).t || '';
+    box.querySelector('.nota-errore').textContent = '';
     box.classList.add('aperta'); ta.focus();
     return;
   } else if (c && b.classList.contains('nota-annulla')) {
     c.querySelector('.nota').classList.remove('aperta');
     return;
   } else if (c && b.classList.contains('nota-salva')) {
-    const box = c.querySelector('.nota');
-    b.disabled = true;
+    const box = c.querySelector('.nota'), errore = box.querySelector('.nota-errore');
+    b.disabled = true; errore.textContent = '';
     window.salvaNota(c.dataset.id, box.querySelector('textarea').value.trim())
-      .then(ok => { b.disabled = false; if (ok) box.classList.remove('aperta'); });
+      .then(esito => {
+        b.disabled = false;
+        if (esito === true) box.classList.remove('aperta');
+        else errore.textContent = esito;
+      });
     return;
   } else if (b.dataset.vista) {
     vista = b.dataset.vista;
@@ -538,12 +546,17 @@ async function collega(utente) {
 // Salva (o cancella, se il testo è vuoto) la nota di una casa
 window.salvaNota = async (id, testo) => {
   const u = auth.currentUser;
-  if (!attiva || !u) return false;
+  if (!attiva || !u) return 'Non salvata: devi prima entrare con Google';
   const valore = testo ? { t: testo, da: (u.displayName || u.email).split(' ')[0], il: Date.now() } : deleteField();
   try {
     await updateDoc(rif, new FieldPath('note', id), valore, 'aggiornato', serverTimestamp());
     return true;
-  } catch (e) { scrivi('Nota non salvata', true); return false; }
+  } catch (e) {
+    console.error(e);
+    return e.code === 'permission-denied'
+      ? 'Non salvata: le regole di Firebase non permettono ancora le note (vanno aggiornate)'
+      : 'Non salvata: controlla la connessione e riprova';
+  }
 };
 
 window.inviaModifiche = async modifiche => {
