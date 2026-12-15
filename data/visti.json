@@ -4237,7 +4237,7 @@
    "visto_il": "2026-12-15"
   },
   "vistocasa:10548": {
-   "assente": 1,
+   "assente": 2,
    "notificato": true,
    "prezzo": 215000,
    "trovato_il": "2026-12-14",
@@ -5202,5 +5202,5 @@
   "230k-114mq-p5": "tecnocasa:61231140",
   "230k-95mq-p6": "iconacasa:31986"
  },
- "ultimo_controllo": "2026-12-15T11:15:30"
+ "ultimo_controllo": "2026-12-15T11:17:52"
 }
