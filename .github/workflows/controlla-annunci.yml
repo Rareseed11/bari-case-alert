@@ -3,10 +3,16 @@ name: Controlla annunci case
 on:
   schedule:
     # Ogni ora, dalle 7 alle 23 circa ora italiana (gli orari qui sono UTC).
-    # Così resti nei 2000 minuti gratuiti al mese di un repository privato.
     # GitHub può ritardare le esecuzioni programmate di qualche minuto.
     - cron: "7 5-21 * * *"
   workflow_dispatch: {}   # pulsante "Run workflow" per avviarlo a mano
+  push:                   # dopo ogni modifica al bot o ai filtri: controllo subito
+    branches: [main]
+    paths:
+      - "case_alert/**"
+      - "config.json"
+      - "requirements.txt"
+      - ".github/workflows/controlla-annunci.yml"
 
 permissions:
   contents: write   # serve per salvare data/visti.json e la pagina web nel repository
@@ -21,6 +27,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # sempre l'ultima versione, con gli annunci visti aggiornati
 
       - uses: actions/setup-python@v5
         with:
@@ -44,4 +52,5 @@ jobs:
           git config user.email "case-alert-bot@users.noreply.github.com"
           git add data/visti.json docs/index.html
           git diff --cached --quiet || git commit -m "Aggiorna annunci visti"
+          git pull --rebase origin main
           git push
