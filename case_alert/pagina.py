@@ -46,6 +46,14 @@ def _quando(iso: str) -> str:
     return d.strftime("%d/%m alle %H:%M") if "T" in iso else d.strftime("%d/%m")
 
 
+def _piano(testo: str) -> str:
+    """ "5 di 8 con ascensore (piano al" -> "piano 5 di 8"; "3° PIANO" resta così."""
+    testo = re.split(r"\s+con\s+|\(", testo)[0].strip(" ,-")
+    if not testo:
+        return ""
+    return testo if "piano" in testo.lower() else f"piano {testo}"
+
+
 def _rispetta_filtri(chiave: str, info: dict, cfg) -> bool:
     """Ricontrolla i filtri attuali: se cambi config.json la pagina si adegua."""
     if not info:
@@ -131,7 +139,7 @@ def _scheda(gruppo, sezione: str, oggi: date, medie: dict, posizioni) -> str:
 
     dati = [x for x in [f'{i["mq"]} mq' if i.get("mq") else "",
                         f'{i["locali"]} locali' if i.get("locali") else "",
-                        (i["piano"] if "piano" in i["piano"].lower() else f'piano {i["piano"]}') if i.get("piano") else "",
+                        _piano(i.get("piano") or ""),
                         {True: "ascensore", False: "senza ascensore", None: ""}[i.get("ascensore")]] if x]
     zona = (i.get("zona") or "").title() + (" (stimata)" if i.get("zona_stimata") and i.get("zona") else "")
     dove = " · ".join(x for x in [zona, i.get("indirizzo", "")] if x)
