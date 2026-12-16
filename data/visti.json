@@ -2148,6 +2148,12 @@
    "trovato_il": "2026-12-15",
    "visto_il": "2026-12-15"
   },
+  "immobiliare:135538265": {
+   "notificato": false,
+   "prezzo": 240000,
+   "trovato_il": "2026-12-16",
+   "visto_il": "2026-12-16"
+  },
   "immobiliare:135563409": {
    "assente": 0,
    "info": {
@@ -5266,6 +5272,12 @@
    "trovato_il": "2026-12-15",
    "visto_il": "2026-12-16"
   },
+  "vistocasa:10653": {
+   "notificato": false,
+   "prezzo": 325000,
+   "trovato_il": "2026-12-16",
+   "visto_il": "2026-12-16"
+  },
   "vistocasa:1877": {
    "notificato": false,
    "prezzo": 35000,
@@ -5855,5 +5867,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-16T09:03:33"
+ "ultimo_controllo": "2026-12-16T10:03:03"
 }
