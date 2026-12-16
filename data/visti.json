@@ -658,6 +658,36 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-16"
   },
+  "gabetti:3401805": {
+   "assente": 0,
+   "info": {
+    "ascensore": null,
+    "fonte": "gabetti",
+    "foto": "https://api.gabettigroup.com/images-web/immobili/2/1743/3401805/95c302f9-ab3d-4271-a932-e57c7c4c690e_w.webp",
+    "impronta": "207k-90mq-p1",
+    "indirizzo": "VIA CAVALIERI VITTORIO VENETO 13",
+    "lat": 41.1068471,
+    "locali": 3,
+    "lon": 16.8943048,
+    "mq": 90,
+    "piano": "Primo",
+    "piano_n": 1,
+    "prezzo": 207000,
+    "testo": "Appartamento $25",
+    "titolo": "Appartamento in VIA CAVALIERI VITTORIO VENETO 13, Bari",
+    "url": "https://www.gabetti.it/vendita/bari/appartamento/3401805",
+    "zona": "japigia",
+    "zona_stimata": true
+   },
+   "notificato": true,
+   "parole_controllate": "nuda propriet|usufrutto|asta giudiziaria|all'asta|vendita giudiziaria|base d'asta|offerta minima|box auto in vendita|locale commerciale",
+   "prezzo": 207000,
+   "prezzo_iniziale": 207000,
+   "ricontrollato_il": "2026-12-16",
+   "segnalata": "2026-12-16T18:03",
+   "trovato_il": "2026-12-16",
+   "visto_il": "2026-12-16"
+  },
   "iconacasa:10942": {
    "notificato": false,
    "prezzo": 118000,
@@ -4430,6 +4460,12 @@
    "trovato_il": "2026-12-15",
    "visto_il": "2026-12-16"
   },
+  "vistocasa:10388": {
+   "notificato": false,
+   "prezzo": 155000,
+   "trovato_il": "2026-12-16",
+   "visto_il": "2026-12-16"
+  },
   "vistocasa:10394": {
    "notificato": false,
    "prezzo": 42000,
@@ -5260,6 +5296,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-16"
   },
+  "vistocasa:10643": {
+   "notificato": false,
+   "prezzo": 170000,
+   "trovato_il": "2026-12-16",
+   "visto_il": "2026-12-16"
+  },
   "vistocasa:10645": {
    "notificato": false,
    "prezzo": 45000,
@@ -5327,6 +5369,12 @@
    "visto_il": "2026-12-16"
   },
   "vistocasa:10659": {
+   "notificato": false,
+   "prezzo": 168000,
+   "trovato_il": "2026-12-16",
+   "visto_il": "2026-12-16"
+  },
+  "vistocasa:10661": {
    "notificato": false,
    "prezzo": 168000,
    "trovato_il": "2026-12-16",
@@ -5900,6 +5948,7 @@
   "205k-105mq-p2": "professionecasa:3236278",
   "205k-72mq": "immobiliare:131340440",
   "205k-90mq-p3": "gabetti:3398017",
+  "207k-90mq-p1": "gabetti:3401805",
   "210k-87mq-p3": "iconacasa:38049",
   "210k-95mq-p3": "tecnocasa:61284203",
   "215k-110mq-p2": "professionecasa:3276187",
@@ -5921,5 +5970,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-16T17:02:42"
+ "ultimo_controllo": "2026-12-16T18:03:16"
 }
