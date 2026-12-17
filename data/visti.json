@@ -3057,6 +3057,36 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-17"
   },
+  "remax:36681020-1675": {
+   "assente": 0,
+   "info": {
+    "ascensore": true,
+    "fonte": "remax",
+    "foto": "https://doc9yh1c57ux2.cloudfront.net/fit-in/1024x0/properties/1101185/9c9a13a2cf68.jpg",
+    "impronta": "210k-115mq-p4",
+    "indirizzo": "Via Caduti Dei Partigiani 25/A",
+    "lat": null,
+    "locali": 4,
+    "lon": null,
+    "mq": 115,
+    "piano": "4° piano",
+    "piano_n": 4,
+    "prezzo": 210000,
+    "testo": "Appartamento in vendita a Bari, Japigia",
+    "titolo": "Appartamento in vendita a Bari, Japigia",
+    "url": "https://oltre.remax.it/vendita-appartamento/bari/japigia-san-giorgio-torre-a-mare-36681020-1675",
+    "zona": "Japigia",
+    "zona_stimata": false
+   },
+   "notificato": true,
+   "parole_controllate": "nuda propriet|usufrutto|asta giudiziaria|all'asta|vendita giudiziaria|base d'asta|offerta minima|box auto in vendita|locale commerciale",
+   "prezzo": 210000,
+   "prezzo_iniziale": 210000,
+   "ricontrollato_il": "2026-12-17",
+   "segnalata": "2026-12-17T18:54",
+   "trovato_il": "2026-12-17",
+   "visto_il": "2026-12-17"
+  },
   "remax:36681064-167": {
    "notificato": false,
    "prezzo": 185000,
@@ -4422,6 +4452,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-17"
   },
+  "vistocasa:10332": {
+   "notificato": false,
+   "prezzo": 155000,
+   "trovato_il": "2026-12-17",
+   "visto_il": "2026-12-17"
+  },
   "vistocasa:10337": {
    "notificato": false,
    "prezzo": 155000,
@@ -5462,6 +5498,12 @@
    "trovato_il": "2026-12-17",
    "visto_il": "2026-12-17"
   },
+  "vistocasa:1155": {
+   "notificato": false,
+   "prezzo": 185000,
+   "trovato_il": "2026-12-17",
+   "visto_il": "2026-12-17"
+  },
   "vistocasa:1877": {
    "notificato": false,
    "prezzo": 35000,
@@ -6049,6 +6091,7 @@
   "205k-72mq": "immobiliare:131340440",
   "205k-90mq-p3": "gabetti:3398017",
   "207k-90mq-p1": "gabetti:3401805",
+  "210k-115mq-p4": "remax:36681020-1675",
   "210k-87mq-p3": "iconacasa:38049",
   "210k-95mq-p3": "tecnocasa:61284203",
   "215k-110mq-p2": "professionecasa:3276187",
@@ -6070,5 +6113,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-17T18:02:43"
+ "ultimo_controllo": "2026-12-17T18:54:45"
 }
