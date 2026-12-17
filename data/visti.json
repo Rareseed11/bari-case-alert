@@ -2630,6 +2630,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-17"
   },
+  "remax:20031031-2120": {
+   "notificato": false,
+   "prezzo": 275000,
+   "trovato_il": "2026-12-17",
+   "visto_il": "2026-12-17"
+  },
   "remax:20031033-1897": {
    "notificato": false,
    "prezzo": 165760,
@@ -3228,7 +3234,7 @@
    "visto_il": "2026-12-17"
   },
   "remax:45031035-2": {
-   "assente": 2,
+   "assente": 3,
    "info": {
     "ascensore": true,
     "fonte": "remax",
@@ -3248,6 +3254,8 @@
     "zona": "S. Pasquale",
     "zona_stimata": false
    },
+   "motivo": "tolta dal sito",
+   "non_disponibile": "2026-12-17",
    "notificato": true,
    "parole_controllate": "nuda propriet|usufrutto|asta giudiziaria|all'asta|vendita giudiziaria|base d'asta|offerta minima|box auto in vendita|locale commerciale",
    "prezzo": 145000,
@@ -4682,6 +4690,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-17"
   },
+  "vistocasa:10499": {
+   "notificato": false,
+   "prezzo": 170000,
+   "trovato_il": "2026-12-17",
+   "visto_il": "2026-12-17"
+  },
   "vistocasa:10500": {
    "notificato": false,
    "prezzo": 50000,
@@ -6012,5 +6026,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-17T13:02:57"
+ "ultimo_controllo": "2026-12-17T14:02:59"
 }
