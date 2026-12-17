@@ -3123,7 +3123,7 @@
    "visto_il": "2026-12-17"
   },
   "remax:41091007-276": {
-   "assente": 0,
+   "assente": 1,
    "info": {
     "ascensore": null,
     "fonte": "remax",
@@ -5430,6 +5430,12 @@
    "trovato_il": "2026-12-17",
    "visto_il": "2026-12-17"
   },
+  "vistocasa:10667": {
+   "notificato": false,
+   "prezzo": 178000,
+   "trovato_il": "2026-12-17",
+   "visto_il": "2026-12-17"
+  },
   "vistocasa:1877": {
    "notificato": false,
    "prezzo": 35000,
@@ -6026,5 +6032,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-17T15:02:51"
+ "ultimo_controllo": "2026-12-17T16:02:40"
 }
