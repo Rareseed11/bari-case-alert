@@ -4746,6 +4746,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-17"
   },
+  "vistocasa:10502": {
+   "notificato": false,
+   "prezzo": 180000,
+   "trovato_il": "2026-12-17",
+   "visto_il": "2026-12-17"
+  },
   "vistocasa:10506": {
    "notificato": false,
    "prezzo": 33000,
@@ -6113,5 +6119,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-17T20:02:35"
+ "ultimo_controllo": "2026-12-17T21:02:37"
 }
