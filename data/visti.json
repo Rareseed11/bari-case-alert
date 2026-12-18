@@ -673,7 +673,7 @@
     "piano": "Primo",
     "piano_n": 1,
     "prezzo": 207000,
-    "testo": "Appartamento $25",
+    "testo": "Appartamento $24",
     "titolo": "Appartamento in VIA CAVALIERI VITTORIO VENETO 13, Bari",
     "url": "https://www.gabetti.it/vendita/bari/appartamento/3401805",
     "zona": "japigia",
@@ -5482,11 +5482,23 @@
    "trovato_il": "2026-12-16",
    "visto_il": "2026-12-18"
   },
+  "vistocasa:10658": {
+   "notificato": false,
+   "prezzo": 55000,
+   "trovato_il": "2026-12-18",
+   "visto_il": "2026-12-18"
+  },
   "vistocasa:10659": {
    "notificato": false,
    "prezzo": 168000,
    "trovato_il": "2026-12-16",
    "visto_il": "2026-12-16"
+  },
+  "vistocasa:10660": {
+   "notificato": false,
+   "prezzo": 50000,
+   "trovato_il": "2026-12-18",
+   "visto_il": "2026-12-18"
   },
   "vistocasa:10661": {
    "notificato": false,
@@ -5563,6 +5575,18 @@
   "vistocasa:10674": {
    "notificato": false,
    "prezzo": 253000,
+   "trovato_il": "2026-12-18",
+   "visto_il": "2026-12-18"
+  },
+  "vistocasa:10675": {
+   "notificato": false,
+   "prezzo": 150000,
+   "trovato_il": "2026-12-18",
+   "visto_il": "2026-12-18"
+  },
+  "vistocasa:10676": {
+   "notificato": false,
+   "prezzo": 140000,
    "trovato_il": "2026-12-18",
    "visto_il": "2026-12-18"
   },
@@ -6132,7 +6156,7 @@
   }
  },
  "errori_consecutivi": {
-  "email": 0,
+  "email": 1,
   "gabetti": 0,
   "iconacasa": 0,
   "professionecasa": 0,
@@ -6189,5 +6213,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-18T16:02:53"
+ "ultimo_controllo": "2026-12-18T17:02:49"
 }
