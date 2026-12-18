@@ -1775,7 +1775,7 @@
    "notificato": false,
    "prezzo": 195000,
    "trovato_il": "2026-12-14",
-   "visto_il": "2026-12-15"
+   "visto_il": "2026-12-18"
   },
   "iconacasa:46073": {
    "notificato": false,
@@ -3213,7 +3213,7 @@
    "visto_il": "2026-12-17"
   },
   "remax:41091009-215": {
-   "assente": 0,
+   "assente": 1,
    "info": {
     "ascensore": null,
     "fonte": "remax",
@@ -4659,6 +4659,12 @@
    "notificato": false,
    "prezzo": 250000,
    "trovato_il": "2026-12-14",
+   "visto_il": "2026-12-18"
+  },
+  "vistocasa:10463": {
+   "notificato": false,
+   "prezzo": 140000,
+   "trovato_il": "2026-12-18",
    "visto_il": "2026-12-18"
   },
   "vistocasa:10466": {
@@ -6157,5 +6163,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-18T10:02:48"
+ "ultimo_controllo": "2026-12-18T11:03:15"
 }
