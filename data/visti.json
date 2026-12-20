@@ -2090,7 +2090,7 @@
    "prezzo": 205000,
    "ricontrollato_il": "2026-12-15",
    "trovato_il": "2026-12-15",
-   "visto_il": "2026-12-19"
+   "visto_il": "2026-12-20"
   },
   "immobiliare:134417355": {
    "assente": 0,
@@ -2188,7 +2188,7 @@
    "notificato": false,
    "prezzo": 240000,
    "trovato_il": "2026-12-16",
-   "visto_il": "2026-12-19"
+   "visto_il": "2026-12-20"
   },
   "immobiliare:135563409": {
    "assente": 0,
@@ -2240,7 +2240,7 @@
    "ricontrollato_il": "2026-12-18",
    "segnalata": "2026-12-18T07:03",
    "trovato_il": "2026-12-18",
-   "visto_il": "2026-12-19"
+   "visto_il": "2026-12-20"
   },
   "professionecasa:3196044": {
    "notificato": false,
@@ -2359,7 +2359,7 @@
     "ascensore": null,
     "fonte": "professionecasa",
     "foto": "https://media.professionecasa.it/getImage.ashx?f=29/cf2ec7f9-1dc0-42e7-8057-34d4c8612275-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
-    "impronta": "150k-85mq-p3",
+    "impronta": "150k-85mq",
     "indirizzo": "VIA CASTROMEDIANO - Bari (BA)",
     "lat": null,
     "locali": 3,
@@ -2477,7 +2477,7 @@
     "ascensore": null,
     "fonte": "professionecasa",
     "foto": "https://media.professionecasa.it/getImage.ashx?f=260/d8a50104-b3b5-414c-9812-38f1de6dc7ea-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
-    "impronta": "228k-105mq-p7",
+    "impronta": "228k-105mq",
     "indirizzo": "Viale Antonio Salandra, 5 - Bari (BA)",
     "lat": null,
     "locali": 4,
@@ -2518,7 +2518,7 @@
     "ascensore": null,
     "fonte": "professionecasa",
     "foto": "https://media.professionecasa.it/getImage.ashx?f=260/831e1cd8-fc78-41fe-aae0-303b87dea77a-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
-    "impronta": "218k-110mq-p5",
+    "impronta": "218k-110mq",
     "indirizzo": "via pasubio, 39 - Bari (BA)",
     "lat": null,
     "locali": 3,
@@ -2612,7 +2612,7 @@
     "ascensore": null,
     "fonte": "professionecasa",
     "foto": "https://media.professionecasa.it/getImage.ashx?f=29/9b0a99b0-a3b3-4e07-ad4b-bb2029f8734f-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
-    "impronta": "105k-77mq-p2",
+    "impronta": "105k-77mq",
     "indirizzo": "VIA CASTROMEDIANO - Bari (BA)",
     "lat": null,
     "locali": 3,
@@ -2912,7 +2912,7 @@
    "notificato": false,
    "prezzo": 250000,
    "trovato_il": "2026-12-14",
-   "visto_il": "2026-12-19"
+   "visto_il": "2026-12-20"
   },
   "remax:21260132-227": {
    "notificato": false,
@@ -6192,7 +6192,7 @@
   }
  },
  "errori_consecutivi": {
-  "email": 1,
+  "email": 0,
   "gabetti": 0,
   "iconacasa": 0,
   "professionecasa": 0,
@@ -6249,5 +6249,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-20T07:04:42"
+ "ultimo_controllo": "2026-12-20T08:02:40"
 }
