@@ -6216,7 +6216,7 @@
   }
  },
  "errori_consecutivi": {
-  "email": 0,
+  "email": 1,
   "gabetti": 0,
   "iconacasa": 0,
   "professionecasa": 0,
@@ -6273,5 +6273,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-21T15:03:15"
+ "ultimo_controllo": "2026-12-21T16:02:56"
 }
