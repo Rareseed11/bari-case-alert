@@ -2647,6 +2647,12 @@
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-22"
   },
+  "remax:20031003-2481": {
+   "notificato": false,
+   "prezzo": 275000,
+   "trovato_il": "2026-12-22",
+   "visto_il": "2026-12-22"
+  },
   "remax:20031031-2105": {
    "notificato": false,
    "prezzo": 215000,
@@ -6279,5 +6285,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-22T10:04:20"
+ "ultimo_controllo": "2026-12-22T11:03:27"
 }
