@@ -4965,7 +4965,7 @@
   },
   "vistocasa:10541": {
    "notificato": false,
-   "prezzo": 235000,
+   "prezzo": 215000,
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-23"
   },
@@ -6228,7 +6228,7 @@
   }
  },
  "errori_consecutivi": {
-  "email": 9,
+  "email": 10,
   "gabetti": 0,
   "iconacasa": 0,
   "professionecasa": 0,
@@ -6285,5 +6285,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-23T11:02:42"
+ "ultimo_controllo": "2026-12-23T12:02:59"
 }
