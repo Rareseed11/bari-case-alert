@@ -2365,7 +2365,7 @@
     "ascensore": null,
     "fonte": "professionecasa",
     "foto": "https://media.professionecasa.it/getImage.ashx?f=29/cf2ec7f9-1dc0-42e7-8057-34d4c8612275-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
-    "impronta": "150k-85mq-p3",
+    "impronta": "150k-85mq",
     "indirizzo": "VIA CASTROMEDIANO - Bari (BA)",
     "lat": null,
     "locali": 3,
@@ -2483,7 +2483,7 @@
     "ascensore": null,
     "fonte": "professionecasa",
     "foto": "https://media.professionecasa.it/getImage.ashx?f=260/d8a50104-b3b5-414c-9812-38f1de6dc7ea-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
-    "impronta": "228k-105mq-p7",
+    "impronta": "228k-105mq",
     "indirizzo": "Viale Antonio Salandra, 5 - Bari (BA)",
     "lat": null,
     "locali": 4,
@@ -2524,7 +2524,7 @@
     "ascensore": null,
     "fonte": "professionecasa",
     "foto": "https://media.professionecasa.it/getImage.ashx?f=260/c7d20bad-a917-4785-bafd-af55f0183c28-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
-    "impronta": "218k-110mq-p5",
+    "impronta": "218k-110mq",
     "indirizzo": "via pasubio, 39 - Bari (BA)",
     "lat": null,
     "locali": 3,
@@ -2618,7 +2618,7 @@
     "ascensore": null,
     "fonte": "professionecasa",
     "foto": "https://media.professionecasa.it/getImage.ashx?f=29/9b0a99b0-a3b3-4e07-ad4b-bb2029f8734f-y.jpg&l=2&r=c&x=760&y=570&c=ffffff",
-    "impronta": "105k-77mq-p2",
+    "impronta": "105k-77mq",
     "indirizzo": "VIA CASTROMEDIANO - Bari (BA)",
     "lat": null,
     "locali": 3,
@@ -6228,7 +6228,7 @@
   }
  },
  "errori_consecutivi": {
-  "email": 4,
+  "email": 5,
   "gabetti": 0,
   "iconacasa": 0,
   "professionecasa": 0,
@@ -6285,5 +6285,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-23T01:29:10"
+ "ultimo_controllo": "2026-12-23T07:03:54"
 }
