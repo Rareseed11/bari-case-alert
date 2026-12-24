@@ -3935,7 +3935,7 @@
    "visto_il": "2026-12-24"
   },
   "tecnocasa:61271298": {
-   "assente": 2,
+   "assente": 3,
    "info": {
     "ascensore": true,
     "fonte": "tecnocasa",
@@ -3955,6 +3955,8 @@
     "zona": "San Pasquale",
     "zona_stimata": false
    },
+   "motivo": "tolta dal sito",
+   "non_disponibile": "2026-12-24",
    "notificato": true,
    "parole_controllate": "nuda propriet|usufrutto|asta giudiziaria|all'asta|vendita giudiziaria|base d'asta|offerta minima|box auto in vendita|locale commerciale",
    "prezzo": 195000,
@@ -6234,7 +6236,7 @@
   }
  },
  "errori_consecutivi": {
-  "email": 25,
+  "email": 26,
   "gabetti": 0,
   "iconacasa": 0,
   "professionecasa": 0,
@@ -6291,5 +6293,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-24T07:03:07"
+ "ultimo_controllo": "2026-12-24T08:02:47"
 }
