@@ -6236,12 +6236,12 @@
   }
  },
  "errori_consecutivi": {
-  "email": 55,
+  "email": 56,
   "gabetti": 0,
   "iconacasa": 0,
   "professionecasa": 0,
   "remax": 0,
-  "tecnocasa": 0,
+  "tecnocasa": 1,
   "vistocasa": 0
  },
  "impronte": {
@@ -6293,5 +6293,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-25T16:02:50"
+ "ultimo_controllo": "2026-12-25T17:07:53"
 }
