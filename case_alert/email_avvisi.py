@@ -11,6 +11,7 @@ import email
 import imaplib
 import os
 import re
+import time
 from datetime import datetime, timedelta
 from email.header import decode_header, make_header
 from urllib.parse import urljoin, urlparse
@@ -148,6 +149,33 @@ def _cartella(imap, predefinita: str) -> str:
     return predefinita
 
 
+def _accedi(server: str, utente: str, password: str) -> imaplib.IMAP4_SSL:
+    """Accesso a Gmail. A volte Gmail risponde "BAD Failed to parse your
+    command" al comando LOGIN: si riprova, alternando LOGIN e AUTHENTICATE
+    PLAIN. Le password per le app si possono incollare con o senza spazi."""
+    utente, password = utente.strip(), re.sub(r"\s+", "", password)
+    errore = None
+    for tentativo in range(4):
+        imap = imaplib.IMAP4_SSL(server)
+        try:
+            if tentativo % 2 == 0:
+                imap.authenticate("PLAIN", lambda _: f"\0{utente}\0{password}".encode())
+            else:
+                imap.login(utente, password)
+            return imap
+        except imaplib.IMAP4.error as e:
+            errore = e
+            try:
+                imap.logout()
+            except Exception:
+                pass
+            if "AUTHENTICATIONFAILED" in str(e) or "Invalid credentials" in str(e):
+                raise  # utente o password sbagliati: inutile riprovare
+            print(f"Accesso email non riuscito (tentativo {tentativo + 1}), riprovo")
+            time.sleep(5 * (tentativo + 1))
+    raise errore
+
+
 def leggi_email(cfg: dict) -> list[Annuncio]:
     utente = os.environ.get("EMAIL_UTENTE")
     password = os.environ.get("EMAIL_PASSWORD_APP")
@@ -159,8 +187,7 @@ def leggi_email(cfg: dict) -> list[Annuncio]:
     sessione = requests.Session()
     sessione.headers["User-Agent"] = USER_AGENT
     risultati = []
-    with imaplib.IMAP4_SSL(c.get("server_imap", "imap.gmail.com")) as imap:
-        imap.login(utente, password)
+    with _accedi(c.get("server_imap", "imap.gmail.com"), utente, password) as imap:
         imap.select(_cartella(imap, c.get("cartella", "INBOX")), readonly=True)  # non segna come lette
         for mittente in c.get("mittenti", []):
             _, dati = imap.search(None, "SINCE", dal, "FROM", f'"{mittente}"')
