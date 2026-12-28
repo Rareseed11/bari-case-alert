@@ -367,7 +367,7 @@
    "visto_il": "2026-12-28"
   },
   "gabetti:3339470": {
-   "assente": 1,
+   "assente": 2,
    "info": {
     "ascensore": true,
     "fonte": "gabetti",
@@ -4307,7 +4307,7 @@
   },
   "vistocasa:10110": {
    "notificato": false,
-   "prezzo": 275000,
+   "prezzo": 265000,
    "trovato_il": "2026-12-14",
    "visto_il": "2026-12-28"
   },
@@ -5664,6 +5664,12 @@
    "trovato_il": "2026-12-21",
    "visto_il": "2026-12-28"
   },
+  "vistocasa:10683": {
+   "notificato": false,
+   "prezzo": 412000,
+   "trovato_il": "2026-12-28",
+   "visto_il": "2026-12-28"
+  },
   "vistocasa:10684": {
    "notificato": false,
    "prezzo": null,
@@ -6311,5 +6317,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-28T12:03:40"
+ "ultimo_controllo": "2026-12-28T13:02:39"
 }
