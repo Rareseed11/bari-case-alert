@@ -367,7 +367,7 @@
    "visto_il": "2026-12-28"
   },
   "gabetti:3339470": {
-   "assente": 2,
+   "assente": 3,
    "info": {
     "ascensore": true,
     "fonte": "gabetti",
@@ -387,6 +387,8 @@
     "zona": "japigia",
     "zona_stimata": true
    },
+   "motivo": "tolta dal sito",
+   "non_disponibile": "2026-12-28",
    "notificato": true,
    "parole_controllate": "nuda propriet|usufrutto|asta giudiziaria|all'asta|vendita giudiziaria|base d'asta|offerta minima|box auto in vendita|locale commerciale",
    "prezzo": 215000,
@@ -6317,5 +6319,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2026-12-28T13:02:39"
+ "ultimo_controllo": "2026-12-28T14:02:44"
 }
