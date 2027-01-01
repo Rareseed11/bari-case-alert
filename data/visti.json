@@ -3390,7 +3390,7 @@
    "visto_il": "2027-01-01"
   },
   "remax:45031026-18": {
-   "assente": 2,
+   "assente": 3,
    "info": {
     "ascensore": null,
     "fonte": "remax",
@@ -3410,6 +3410,8 @@
     "zona": "Japigia",
     "zona_stimata": false
    },
+   "motivo": "tolta dal sito",
+   "non_disponibile": "2027-01-01",
    "notificato": true,
    "parole_controllate": "nuda propriet|usufrutto|asta giudiziaria|all'asta|vendita giudiziaria|base d'asta|offerta minima|box auto in vendita|locale commerciale",
    "prezzo": 165000,
@@ -6485,5 +6487,5 @@
   "230k-95mq-p6": "iconacasa:31986"
  },
  "trattative_cercate": "2026-12-15",
- "ultimo_controllo": "2027-01-01T07:02:45"
+ "ultimo_controllo": "2027-01-01T08:02:38"
 }
